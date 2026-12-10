@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dezimalheft – Umgang mit Dezimalzahlen</title>
+<meta name="claude:search" content="Interaktiver Trainer für Dezimalzahlen in Klasse 5 und 6 im Look eines karierten Schulhefts mit Registerreitern. Ein Reiter fasst das Basiswissen in Merkkästen zusammen; geübt werden Stellenwerte, Zahlenstrahl, Ordnen mit einer Zahlenraupe und Runden. Runden mit Fortschrittsbalken, drei Leben und Feuerwerk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* VOICE: freundlich, ermutigend, für Kinder 10–12
+   IDEA: ein kariertes Schulheft mit Registerreitern, wie die Bruchhefte
+   PICTURE: die jeweilige Aufgabe groß in Handschrift: Zahlenstrahl, Zahlenraupe, Stellenwerttafel
+   COLOUR and TYPE: Heftpapier, Tinte blau, Reiterfarben; Patrick Hand + Lexend
+   LAYOUT: Umschlag mit Etikett, Reiter, Heftseite mit Fortschritt und Leben oben */
+:root{
+  --paper:#fdfcf7; --desk:#e9eef3; --karo:#cfdcec; --text:#25303f; --muted:#5b6677; --ink:#1c3fa0;
+  --red:#cf2f2a; --green:#1d8248; --amber:#c98a06; --hl:#fff09a; --focus:#e6eeff; --vb:#bcd6f2;
+  --bas:#2f7fc4; --stw:#e0592a; --zs:#8352bf; --ord:#c2417a; --rnd:#1f8a6e; --mix:#a8791a; --tab:var(--bas);
+  --raupe:#6cb33f; --raupe2:#4f9a2a;
+  --hand:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;
+  --ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1c2232; --desk:#121620; --karo:#2e3a55; --text:#e7ebf3; --muted:#a4aec3; --ink:#93b6ff;
+    --red:#ff6b64; --green:#55d492; --amber:#f2b84b; --hl:#5a5120; --focus:#26335a; --vb:#2c4a70;
+    --bas:#5aa9ec; --stw:#ff7a4d; --zs:#ab85e8; --ord:#ec6fa3; --rnd:#3cc79f; --mix:#e0ae45;
+    --raupe:#5fae3a; --raupe2:#3f8a22;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1c2232; --desk:#121620; --karo:#2e3a55; --text:#e7ebf3; --muted:#a4aec3; --ink:#93b6ff;
+  --red:#ff6b64; --green:#55d492; --amber:#f2b84b; --hl:#5a5120; --focus:#26335a; --vb:#2c4a70;
+  --bas:#5aa9ec; --stw:#ff7a4d; --zs:#ab85e8; --ord:#ec6fa3; --rnd:#3cc79f; --mix:#e0ae45;
+  --raupe:#5fae3a; --raupe2:#3f8a22;
+}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--desk);color:var(--text);font-family:var(--ui);font-size:16px;line-height:1.5;overflow-x:clip}
+button,input{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tab);outline-offset:2px}
+.hidden{display:none!important}
+main{max-width:820px;margin:0 auto;padding:18px 14px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Umschlag */
+.cover{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:flex-start;gap:12px}
+.label{background:var(--paper);border:2px solid var(--text);border-radius:6px;padding:8px 18px 6px;transform:rotate(-1.2deg);box-shadow:3px 3px 0 var(--text)}
+.label h1{font-family:var(--hand);font-weight:400;font-size:44px;line-height:1;margin:0;color:var(--ink)}
+.label p{margin:0;font-size:13px;color:var(--muted)}
+.qrbtn{flex:none;width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--text);border-radius:7px;background:var(--paper);color:var(--text);box-shadow:2px 2px 0 var(--text);padding:0}
+.qrbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text)}
+.cover .stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.stat{background:var(--paper);border-radius:999px;padding:4px 12px;font-size:13px;border:1px solid var(--karo);white-space:nowrap}
+.stat b{font-weight:700}
+
+/* Reiter */
+.tabs{display:flex;gap:6px;margin:22px 0 0 10px;position:relative;z-index:1;flex-wrap:wrap;align-items:flex-end}
+.tab{border:none;border-radius:12px 12px 0 0;padding:10px 13px 12px;font-weight:700;font-size:15px;white-space:nowrap;color:#fff;opacity:.55;transform:translateY(6px);transition:transform .15s,opacity .15s}
+.tab[data-kind="bas"]{background:var(--bas)} .tab[data-kind="stw"]{background:var(--stw)} .tab[data-kind="zs"]{background:var(--zs)}
+.tab[data-kind="ord"]{background:var(--ord)} .tab[data-kind="rnd"]{background:var(--rnd)} .tab[data-kind="mix"]{background:var(--mix)}
+.tab[aria-selected="true"]{opacity:1;transform:none}
+.tab .sm{display:none}
+
+/* Heftseite */
+.sheet{position:relative;background:var(--paper);border-radius:4px 14px 14px 14px;border-top:6px solid var(--tab);padding:18px 16px 20px;box-shadow:0 2px 0 var(--karo),0 10px 30px rgba(20,30,50,.08);
+  background-image:linear-gradient(var(--karo) 1px,transparent 1px),linear-gradient(90deg,var(--karo) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:color-mix(in srgb,var(--red) 45%,transparent);pointer-events:none}
+.inner{position:relative;padding-left:40px}
+
+/* Fortschritt und Leben */
+.gamebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:2px solid var(--karo);border-radius:14px;padding:8px 12px}
+.progwrap{flex:1 1 220px;display:flex;flex-direction:column;gap:4px}
+.progtxt{font-size:13px;color:var(--muted)}
+.progtxt b{color:var(--text)}
+.prog{position:relative;display:flex;gap:4px;padding-right:30px}
+.prog i{flex:1;height:14px;border-radius:999px;background:color-mix(in srgb,var(--karo) 70%,transparent);transition:background .3s}
+.prog i.now{box-shadow:0 0 0 2px var(--tab);background:color-mix(in srgb,var(--tab) 18%,var(--paper))}
+.prog i.good{background:var(--green)} .prog i.meh{background:var(--amber)} .prog i.bad{background:var(--red)}
+.prog .goal{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:20px;line-height:1}
+.hearts{display:flex;gap:4px;font-size:26px;line-height:1}
+.heart{display:inline-block;transition:transform .2s}
+.heart.lost{filter:grayscale(1);opacity:.35}
+.heart.break{animation:hb .6s ease}
+@keyframes hb{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-12deg)}60%{transform:scale(.7) rotate(10deg)}100%{transform:scale(1)}}
+.gamebar.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+</style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div class="brand">
+      <button class="qrbtn" id="qrBtn" type="button" title="QR-Code zu dieser Seite zeigen" aria-label="QR-Code zu dieser Seite zeigen">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>
+      </button>
+      <div class="label"><h1>Dezimalheft</h1><p>Umgang mit Dezimalzahlen</p></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Thema">
+    <button class="tab" role="tab" data-kind="bas"><span class="lg">Basiswissen</span><span class="sm">Basis</span></button>
+    <button class="tab" role="tab" data-kind="stw"><span class="lg">Stellenwerte</span><span class="sm">Stellen</span></button>
+    <button class="tab" role="tab" data-kind="zs"><span class="lg">Zahlenstrahl</span><span class="sm">Strahl</span></button>
+    <button class="tab" role="tab" data-kind="ord"><span class="lg">Ordnen</span><span class="sm">Ordnen</span></button>
+    <button class="tab" role="tab" data-kind="rnd"><span class="lg">Runden</span><span class="sm">Runden</span></button>
+    <button class="tab" role="tab" data-kind="mix" aria-label="Alles">🎲<span class="lg"> Alles</span></button>
+  </nav>
+
+  <section class="sheet">
+    <div class="inner">
+<style>
+/* Basiswissen: Merkkästen */
+.wissen{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:2px}
+@media (min-width:900px){main.wide{max-width:1240px}.wissen{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mk{display:flex;flex-direction:column}.mk .go{margin-top:auto;align-self:flex-start}.mk>*:nth-last-child(2){margin-bottom:14px}
+.mk{--mk:var(--paper);--mkh:#e0890b;background:var(--paper);border:3px solid var(--mkh);border-radius:10px;padding:14px 18px 16px;position:relative}
+.mk h2{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:21px;line-height:1.2;color:var(--mkh);font-weight:700}
+.mk h2 .ar{flex:none;width:34px;height:34px;border-radius:6px;background:color-mix(in srgb,var(--mkh) 25%,var(--paper));display:grid;place-items:center;transform:rotate(-4deg)}
+.mk p{margin:6px 0;font-size:16.5px;line-height:1.5}
+.mk .ex{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:22px;row-gap:2px;margin:8px 0;font-size:19px}
+.mk .ex .n{font-variant-numeric:tabular-nums;letter-spacing:.02em;font-size:20px}
+.mk .r{color:var(--red);font-weight:700}
+.mk .u{text-decoration:underline 3px var(--mkh);text-underline-offset:4px;font-weight:700}
+.mk ul{margin:6px 0;padding-left:20px}
+.mk .fr3{font-size:16.5px;row-gap:6px;align-items:center}
+.mk li{margin:4px 0}
+.mk .swt{background:var(--paper);font-size:24px;align-self:flex-start}
+.mk .swt td.r{color:var(--red)}
+.mk svg{display:block;width:100%;height:auto;max-width:400px;margin:4px 0}
+.mk .zl2{stroke:var(--text);stroke-width:2.5;stroke-linecap:round}
+.mk .zt2{stroke:var(--text);stroke-width:2}
+.mk .zlab2{font-family:var(--hand);font-size:24px;fill:var(--text)}
+.mk .zst{font-family:var(--ui);font-size:14px;fill:var(--mkh);font-weight:700}
+.mk .zbr{stroke:var(--mkh);stroke-width:2;fill:none}
+.mk .zpt{fill:var(--red)} .mk .zptl{font-family:var(--hand);font-size:22px;fill:var(--red)}
+.wtitle{background:var(--paper);width:fit-content;padding:2px 8px;border-radius:6px;margin:0 0 12px;color:var(--muted);font-size:15px}
+.wissen .mk-rnd{--mkh:var(--rnd)} .wissen .mk-ord{--mkh:var(--ord)} .wissen .mk-stw{--mkh:var(--stw)}
+@media (max-width:560px){.mk{padding:12px 12px 14px}.mk h2{font-size:19px}.mk .ex{column-gap:14px;font-size:17px}.mk .ex .n{font-size:18px}.mk .swt{font-size:20px}.mk .swt td,.mk .swt th{padding:2px 6px}}
+</style>
+<div class="hidden" id="wissen">
+  <p class="wtitle">Das Wichtigste auf einen Blick. Mit „Üben ▶“ kommst du direkt zu den passenden Aufgaben.</p>
+  <div class="wissen">
+    <article class="mk mk-stw">
+      <h2><span class="ar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 6v8H6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Aufbau der Stellenwerttafel</h2>
+      <p>Rechts vom Komma geht die Stellenwerttafel weiter: mit <strong>Zehnteln</strong>, <strong>Hundertsteln</strong> und <strong>Tausendsteln</strong>.</p>
+      <table class="swt"><tr><th>T</th><th>H</th><th>Z</th><th>E</th><th class="k">z</th><th>h</th><th>t</th></tr><tr><td></td><td></td><td>2</td><td>4</td><td class="k">3</td><td>0</td><td class="r">5</td></tr></table>
+      <p>Das ist 24,305: 2 Zehner, 4 Einer, 3 Zehntel, 0 Hundertstel und 5 Tausendstel.</p>
+      <div class="ex fr3"><span>1 Zehntel</span><span>= <span class="ifr"><span>1</span><span>10</span></span> = 0,1</span><span>1 Hundertstel</span><span>= <span class="ifr"><span>1</span><span>100</span></span> = 0,01</span><span>1 Tausendstel</span><span>= <span class="ifr"><span>1</span><span>1000</span></span> = 0,001</span></div><ul><li>Jede Stelle ist 10-mal so viel wert wie die Stelle rechts daneben: 10 Hundertstel = 1 Zehntel.</li><li>Fehlt eine Stelle, schreibst du eine <strong>0</strong>. Nullen ganz hinten nach dem Komma ändern nichts: 0,5 = 0,50.</li></ul>
+      <button class="btn go" type="button" data-go="stw">Üben ▶</button>
+    </article>
+    <article class="mk mk-ord">
+      <h2><span class="ar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 6v8H6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Dezimalzahlen vergleichen</h2>
+      <p>Dezimalzahlen vergleicht man der Größe nach, indem man so lange <strong>von links nach rechts</strong> wandert, bis sich ein Stellenwert unterscheidet. Diese Stelle entscheidet, welche Zahl größer ist.</p>
+      <div class="ex"><span>Beispiel:</span><span class="n">24,36<span class="r">5</span>78</span><span></span><span class="n">24,36<span class="r">4</span>97</span></div>
+      <p>Weil 5 &gt; 4, ist 24,36578 &gt; 24,36497.</p>
+      <p>Tipp: Hänge Nullen an, bis beide Zahlen gleich viele Stellen nach dem Komma haben. Mehr Ziffern heißt <strong>nicht</strong> größer:</p>
+      <div class="ex"><span class="n">3,<span class="r">5</span>00 &gt; 3,<span class="r">4</span>05</span><span>also 3,5 &gt; 3,405</span></div>
+      <button class="btn go" type="button" data-go="ord">Üben ▶</button>
+    </article>
+    <article class="mk mk-rnd">
+      <h2><span class="ar" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 6v8H6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Dezimalzahlen runden</h2>
+      <p>Unterstreiche die <strong>Rundungsstelle</strong>. Entscheidend ist nur die Ziffer <strong>direkt rechts daneben</strong>:</p>
+      <ul><li>0, 1, 2, 3 oder 4: <strong>abrunden</strong>. Die Rundungsstelle bleibt.</li><li>5, 6, 7, 8 oder 9: <strong>aufrunden</strong>. Die Rundungsstelle wird um 1 größer.</li></ul>
+      <p>Alle Ziffern rechts von der Rundungsstelle fallen weg.</p>
+      <p>Beispiele (auf Zehntel):</p>
+      <div class="ex"><span class="n">7,<span class="u">8</span><span class="r">4</span>2 ≈ 7,8</span><span>weil 4 &lt; 5</span><span class="n">3,<span class="u">4</span><span class="r">7</span> ≈ 3,5</span><span>weil 7 ≥ 5</span><span class="n">2,<span class="u">9</span><span class="r">6</span> ≈ 3,0</span><span>9 + 1 = 10, Übertrag!</span></div>
+      <p>Die 0 an der Rundungsstelle bleibt stehen: 3,0 und nicht 3.</p>
+      <button class="btn go" type="button" data-go="rnd">Üben ▶</button>
+    </article>
+  </div>
+</div>
+      <div class="gamebar" id="gamebar">
+        <div class="progwrap">
+          <div class="progtxt" id="progTxt"></div>
+          <div class="prog" id="prog" aria-hidden="true"></div>
+        </div>
+        <div class="hearts" id="hearts" aria-label="Leben"></div>
+      </div>
+
+<style>
+/* Aufgabe */
+.task{margin:16px 0 8px}
+.q{background:var(--paper);width:fit-content;max-width:100%;padding:2px 8px;border-radius:6px;margin:0 0 10px;font-size:17px}
+.q strong{color:var(--ink)}
+.stage{background:var(--paper);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+.row .okwrap{margin-left:auto;display:flex;gap:8px}
+.big{font-family:var(--hand);font-size:44px;line-height:1.1;color:var(--text);letter-spacing:.02em}
+.big .dg,.big .cm{display:inline-block;padding:0 1px;border-radius:5px}
+.big .dg.mark{background:var(--hl);box-shadow:0 0 0 2px var(--tab);color:var(--ink)}
+.big.hint .dg.rp{text-decoration:underline 4px var(--tab);text-underline-offset:6px}
+.big.hint .dg.dec{background:var(--hl)}
+.eqs{font-family:var(--hand);font-size:34px;line-height:1}
+.unit{font-family:var(--hand);font-size:30px;line-height:1}
+.nw{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fin{width:calc(var(--len,5) * .55em + .9em);height:1.5em;font-family:var(--hand);font-size:32px;line-height:1;text-align:center;color:var(--ink);-webkit-text-fill-color:var(--ink);background:color-mix(in srgb,var(--paper) 88%,transparent);border:2px solid var(--karo);border-radius:8px;padding:0;caret-color:var(--ink)}
+.fin:focus{outline:none;border-color:var(--ink);background:var(--focus)}
+.fin:disabled{opacity:1}
+.fin.ok{border-color:var(--green);color:var(--green);-webkit-text-fill-color:var(--green)}
+.fin.bad{border-color:var(--red);color:var(--red);-webkit-text-fill-color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.frac .bar{align-self:stretch;height:3px;background:var(--text);border-radius:2px;min-width:1.4em}
+.frac .sn{font-family:var(--hand);font-size:34px;line-height:1.1;text-align:center;padding:0 .15em}
+.frac .fin{font-size:26px}
+.stmt{font-size:19px;line-height:1.5;max-width:44ch;background:var(--paper);border:2px dashed var(--karo);border-radius:12px;padding:10px 14px}
+.inum{font-family:var(--hand);font-size:1.25em;line-height:1;white-space:nowrap;color:var(--ink)}
+.ifr{display:inline-flex;flex-direction:column;vertical-align:middle;font-family:var(--hand);font-size:1.2em;line-height:1;text-align:center;margin:0 .1em}
+.ifr>span{padding:0 .18em}
+.ifr>span:first-child{border-bottom:2px solid currentColor;padding-bottom:1px}
+
+.btn{border:2px solid var(--text);background:var(--paper);border-radius:10px;padding:9px 14px;font-weight:500;font-size:15px;box-shadow:2px 2px 0 var(--text);transition:transform .06s,box-shadow .06s;min-height:44px}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text)}
+.btn.main{background:var(--tab);border-color:var(--tab);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.okbtn{min-width:64px}
+.tfrow{display:flex;gap:10px;flex-wrap:wrap}
+.tfbtn{font-size:17px;padding:10px 18px}
+.tfbtn.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 15%,var(--paper))}
+.tfbtn.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--paper))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--text);background:var(--paper);border-radius:999px;padding:8px 14px;font-weight:500;box-shadow:2px 2px 0 var(--text);min-height:44px}
+.chip.bad{border-color:var(--red);color:var(--red);box-shadow:none;opacity:.6;text-decoration:line-through}
+.chip.ok{border-color:var(--green);background:var(--green);color:#fff}
+.chip.side{border-style:dashed}
+
+/* Komma setzen */
+.kom{display:flex;align-items:stretch;font-family:var(--hand);font-size:48px;line-height:1}
+.kom .d{padding:6px 2px}
+.kom .gap{width:32px;min-height:56px;border:none;background:transparent;border-radius:8px;position:relative;padding:0;font-family:var(--hand);font-size:48px;color:var(--ink)}
+.kom .gap::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:var(--karo)}
+.kom .gap:hover{background:var(--focus)}
+.kom .gap.on::after{display:none}
+.kom .gap.on{background:var(--focus)}
+.kom .gap.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.kom .gap.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.kom .lead{color:var(--ink);padding:6px 0}
+.preview{font-size:14px;color:var(--muted)}
+
+/* Zahlenstrahl */
+.zsfig{width:100%;height:140px;touch-action:manipulation;border-radius:10px}
+.zsfig svg{display:block;width:100%;height:100%}
+.zsfig.tap{cursor:pointer}
+.zsfig:focus-visible{outline:3px solid var(--tab)}
+.zl{stroke:var(--text);stroke-width:2.5;stroke-linecap:round}
+.zt{stroke:var(--text);stroke-width:2}
+.zlab{font-family:var(--hand);font-size:24px;fill:var(--text)}
+.zarr{fill:var(--red)} .zq{font-family:var(--hand);font-size:24px;fill:var(--red)}
+.zmk{fill:var(--ink)} .zmk.ok{fill:var(--green)} .zmk.bad{fill:var(--red)}
+.zsol{fill:var(--green)} .zsollab{font-family:var(--hand);font-size:22px;fill:var(--green)}
+.zhit{fill:transparent}
+
+/* Zahlenraupe */
+.raupebox{width:100%}
+.rcap{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:0 4px 4px}
+.raupe{display:flex;flex-wrap:wrap;align-items:center;gap:0;row-gap:10px}
+.seg{width:78px;height:78px;border-radius:50%;border:3px solid var(--raupe2);background:var(--raupe);margin-right:-6px;display:grid;place-items:center;font-family:var(--hand);font-size:23px;color:#fff;position:relative;padding:0;box-shadow:inset -6px -8px 0 rgba(0,0,0,.12)}
+.seg:nth-child(even){background:color-mix(in srgb,var(--raupe) 82%,#fff)}
+.seg::after{content:"";position:absolute;bottom:-9px;left:30%;width:6px;height:10px;border-radius:3px;background:var(--raupe2);box-shadow:20px 0 0 var(--raupe2)}
+.seg.empty{background:var(--paper);border-style:dashed;color:var(--muted);box-shadow:none;font-size:16px}
+.seg.ok{border-color:var(--green);box-shadow:0 0 0 3px var(--green)}
+.seg.bad{border-color:var(--red);box-shadow:0 0 0 3px var(--red)}
+.seg span{background:rgba(0,0,0,.18);padding:0 6px;border-radius:8px}
+.head{width:92px;height:92px;flex:none;margin-left:-4px}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.card{font-family:var(--hand);font-size:26px;line-height:1;border:2px solid var(--text);background:var(--paper);border-radius:12px;padding:10px 14px;box-shadow:3px 3px 0 var(--text);min-width:76px;min-height:48px}
+.card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--text)}
+.leaf{font-size:13px;color:var(--muted)}
+
+/* Rückmeldung */
+.note{background:var(--paper);border:2px solid var(--karo);border-radius:12px;padding:12px 14px;margin:12px 0;max-width:62ch}
+.note p{margin:0}
+.note p+p{margin-top:6px}
+.note.good{border-color:var(--green)}
+.note.good>p>strong:first-child{color:var(--green)}
+.note.bad{border-color:var(--red)}
+.note.bad>p>strong:first-child{color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions.more{margin-top:16px;padding-top:12px;border-top:2px dashed var(--karo)}
+.stamp{position:absolute;right:4%;top:120px;transform:rotate(-14deg);border:4px double var(--red);color:var(--red);font-family:var(--hand);font-size:40px;padding:0 16px;border-radius:10px;background:color-mix(in srgb,var(--paper) 80%,transparent);pointer-events:none;animation:stamp .4s cubic-bezier(.2,1.8,.4,1);z-index:2}
+@keyframes stamp{from{transform:rotate(-14deg) scale(2.2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.nstamp{float:right;margin:-4px -4px 4px 10px;transform:rotate(-8deg);border:3px double var(--red);color:var(--red);font-family:var(--hand);font-size:26px;line-height:1.1;padding:0 10px;border-radius:8px;animation:nst .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes nst{from{transform:rotate(-8deg) scale(2);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.win{text-align:center;background:var(--paper);border:3px solid var(--tab);border-radius:16px;padding:18px;margin:16px 0}
+.win h2{font-family:var(--hand);font-weight:400;font-size:42px;margin:0;color:var(--ink);line-height:1.1}
+.win .stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.win .stars .off{filter:grayscale(1);opacity:.3}
+.win p{margin:4px 0}
+
+/* Musterlösung, Merkwissen */
+.panel{margin-top:16px;background:var(--paper);border-left:4px solid var(--tab);border-radius:0 12px 12px 0;padding:10px 14px;max-width:62ch}
+.panel h2{font-family:var(--hand);font-weight:400;font-size:30px;margin:0 0 4px;color:var(--ink)}
+.panel .ans{font-size:18px;margin:4px 0 8px}
+.panel p{margin:6px 0}
+.panel ul{margin:6px 0;padding-left:20px}
+.panel li{margin:4px 0}
+.swt{border-collapse:collapse;font-family:var(--hand);font-size:26px;margin:8px 0;background:var(--paper)}
+.swt th{font-family:var(--ui);font-size:13px;font-weight:700;color:var(--muted);padding:2px 8px;border-bottom:2px solid var(--text)}
+.swt td{padding:2px 10px;text-align:center;min-width:1.6em}
+.swt th,.swt td{border-left:1px solid var(--karo)}
+.swt .k{border-left:3px solid var(--red)}
+.swt .hl{background:var(--hl)}
+.swt .z0{color:var(--muted)}
+.vis{margin-top:6px}
+
+.overlay{position:fixed;inset:0;background:rgba(15,20,35,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--paper);border:2px solid var(--text);border-radius:14px;box-shadow:5px 5px 0 var(--text);padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%;overflow:auto}
+.modal h2{font-family:var(--hand);font-weight:400;font-size:32px;margin:0;color:var(--ink)}
+.qrbox{background:#fff;padding:12px;border-radius:10px;border:2px solid var(--karo);line-height:0}
+.qrbox svg{display:block;width:min(calc(100vw - 100px),calc(100vh - 250px),460px);height:auto;min-width:160px}
+.qrurl{font-size:13px;color:var(--muted);margin:0;max-width:min(calc(100vw - 100px),460px);overflow-wrap:anywhere;user-select:all}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}
+
+@media (max-width:700px){
+  .tabs{margin-left:4px;gap:4px}
+  .tab{padding:8px 9px 10px;font-size:14px}
+  .tab .lg{display:none} .tab .sm{display:inline}
+}
+@media (max-width:560px){
+  .inner{padding-left:24px}
+  .sheet{padding-left:10px;padding-right:10px}
+  .sheet::before{left:26px}
+  .label h1{font-size:36px}
+  .big{font-size:36px} .kom,.kom .gap{font-size:34px} .kom .gap{width:24px}
+  .fin{font-size:27px} .eqs{font-size:28px} .unit{font-size:24px}
+  .seg{width:62px;height:62px;font-size:19px} .head{width:74px;height:74px}
+  .card{font-size:22px;min-width:64px;padding:8px 10px}
+  .stage{padding:10px}
+  .hearts{font-size:22px}
+}
+@media (max-width:420px){.tab{padding:7px 6px 9px;font-size:12.5px}.tabs{gap:2px;margin-left:0}}
+</style>
+      <div class="task" id="task"></div>
+      <div class="stamp hidden" id="stamp"></div>
+      <div class="note hidden" id="note" aria-live="polite"></div>
+      <div class="actions"><button class="btn main hidden" id="nextBtn">Weiter ▶</button></div>
+
+      <div class="panel hidden" id="solution"></div>
+      <div class="panel hidden" id="merk"></div>
+
+      <div class="actions more" id="more">
+        <button class="btn" id="merkBtn">📖 Merkwissen</button>
+        <button class="btn" id="solBtn">👀 Lösung zeigen</button>
+        <button class="btn" id="roundBtn">↺ Neue Runde</button>
+      </div>
+    </div>
+  </section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="overlay hidden" id="qrOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">Dezimalheft öffnen</h2>
+    <div class="qrbox" id="qrBox"></div>
+    <p class="qrurl" id="qrUrl"></p>
+    <button class="btn main" id="qrClose">Schließen</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const L=(function(){
+"use strict";
+/* ---------- Zahlen: Einheiten = Millionstel ---------- */
+const SC=1e6,P=k=>Math.pow(10,k);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nd(u){let d=0;while(d<6&&u%P(6-d)!==0)d++;return d}
+function fmt(u,d){if(d==null)d=nd(u);const i=Math.floor(u/SC),f=String(u%SC).padStart(6,"0").slice(0,d);return d?i+","+f:String(i)}
+function U(s){const r=parse(s);return r.u}
+function parse(s){
+  s=String(s==null?"":s).replace(/\s|€/g,"").replace(".",",");
+  if(!s)return{empty:true};
+  if(!/^\d*(,\d*)?$/.test(s))return{err:"Bitte nur Ziffern und ein Komma eingeben."};
+  const [a,b]=s.split(",");
+  if(a==="")return{err:"Vor dem Komma muss eine Zahl stehen. Schreib zum Beispiel 0,5 statt ,5."};
+  if(b!==undefined&&b==="")return{err:"Nach dem Komma fehlt noch etwas."};
+  if(a.length>6||(b&&b.length>6))return{err:"Diese Zahl ist zu lang."};
+  const d=b?b.length:0;
+  return{u:+a*SC+(b?+b.padEnd(6,"0"):0),d,raw:s,i:a,f:b||""};
+}
+const NAMES={5:"Hunderttausender",4:"Zehntausender",3:"Tausender",2:"Hunderter",1:"Zehner",0:"Einer","-1":"Zehntel","-2":"Hundertstel","-3":"Tausendstel","-4":"Zehntausendstel","-5":"Hunderttausendstel"};
+const nm=e=>NAMES[e];
+const stelle=e=>nm(e)+"stelle";
+const digitAt=(u,e)=>Math.floor(u/P(6+e))%10;
+const S=x=>"<strong>"+x+"</strong>";
+const N=x=>'<span class="inum">'+x+"</span>";
+const fr=(z,n)=>'<span class="ifr"><span>'+z+'</span><span>'+n+'</span></span>';
+const plural=(k,a,b)=>k===1?a:b;
+
+/* ---------- Basiswissen ---------- */
+const TF=[
+ {s:"0,5 und 0,50 sind gleich groß.",a:true,e:"Nullen ganz hinten nach dem Komma ändern den Wert nicht: 0,50 sind 50 Hundertstel, und das sind genau 5 Zehntel."},
+ {s:"0,3 und 0,03 sind gleich groß.",a:false,e:"0,3 sind 3 Zehntel, 0,03 sind nur 3 Hundertstel. Eine Null direkt nach dem Komma verändert den Wert."},
+ {s:"Man liest 2,34 so: „zwei Komma vierunddreißig“.",a:false,e:"Nach dem Komma liest man jede Ziffer einzeln: „zwei Komma drei vier“."},
+ {s:"0,1 ist dasselbe wie ein Zehntel.",a:true,e:"Die erste Stelle nach dem Komma sind die Zehntel: 0,1 = "+fr(1,10)+"."},
+ {s:"Ein Zehntel sind 10 Hundertstel.",a:true,e:"0,1 = 0,10. Also sind 1 Zehntel und 10 Hundertstel gleich viel."},
+ {s:"0,7 ist größer als 0,65.",a:true,e:"Vergleiche zuerst die Zehntel: 7 Zehntel sind mehr als 6 Zehntel."},
+ {s:"3,12 ist größer als 3,9, weil 12 größer ist als 9.",a:false,e:"Nach dem Komma vergleichst du Stelle für Stelle: 3,12 hat 1 Zehntel, 3,9 hat 9 Zehntel. Also ist 3,9 größer."},
+ {s:"4,0 und 4 sind gleich groß.",a:true,e:"4,0 sind 4 Einer und 0 Zehntel, also genau 4."},
+ {s:"Zwischen 0,1 und 0,2 gibt es keine andere Zahl.",a:false,e:"Doch, zum Beispiel 0,15 oder 0,17. Zwischen zwei Dezimalzahlen liegen immer noch weitere."},
+ {s:"Die erste Stelle nach dem Komma heißt Zehntel.",a:true,e:"Rechts vom Komma kommen nacheinander Zehntel, Hundertstel, Tausendstel."},
+ {s:"Die erste Stelle nach dem Komma heißt Zehner.",a:false,e:"Zehner stehen links vom Komma. Die erste Stelle rechts vom Komma heißt Zehntel."},
+ {s:"1,5 m sind 1 m und 5 cm.",a:false,e:"0,5 m sind 5 Zehntel Meter, also 50 cm. 1,5 m sind 1 m und 50 cm."},
+ {s:"2,05 € sind 2 Euro und 5 Cent.",a:true,e:"Die Hundertstelstelle zählt die Cent: 0,05 € = 5 ct."},
+ {s:"0,25 sind 25 Hundertstel.",a:true,e:"0,25 = "+fr(25,100)+". Die letzte Ziffer steht bei den Hundertsteln."},
+ {s:"Eine Dezimalzahl mit mehr Stellen nach dem Komma ist immer größer.",a:false,e:"Nein: 0,5 ist größer als 0,499. Es kommt auf die Stellenwerte an, nicht auf die Anzahl der Ziffern."},
+ {s:"10 Tausendstel sind ein Hundertstel.",a:true,e:"0,010 = 0,01. Zehn Tausendstel bündelt man zu einem Hundertstel."},
+ {s:"0,08 ist größer als 0,1.",a:false,e:"0,08 hat 0 Zehntel, 0,1 hat 1 Zehntel. Also ist 0,1 größer."},
+ {s:"Hängt man an 3,4 eine Null an, also 3,40, wird die Zahl zehnmal so groß.",a:false,e:"Nach dem Komma ändert eine Null am Ende den Wert nicht: 3,40 = 3,4."},
+ {s:"Bei 6,072 ist die 7 eine Hundertstel-Ziffer.",a:true,e:"6,072: Die 0 steht bei den Zehnteln, die 7 bei den Hundertsteln, die 2 bei den Tausendsteln."},
+ {s:"0,500 kg sind 500 g.",a:true,e:"1 kg = 1000 g. 0,5 kg sind die Hälfte davon, also 500 g."}
+];
+let tfBag=[];
+function genTF(){if(!tfBag.length)tfBag=shuffle(TF.map((_,i)=>i));return{type:"tf",i:tfBag.pop()}}
+
+function genZ2D(){const k=pick([1,2,2,3,3]);let n;
+  for(;;){n=pick([rnd(1,9),rnd(11,99),rnd(101,999),rnd(1,9)]);if(n%10)break}
+  return{type:"z2d",n,k}}
+function genD2Z(){const d=pick([1,2,2,3]);let f;for(;;){f=rnd(1,P(d)-1);if(f%10)break}
+  const g=Math.random()<.7?0:rnd(1,9);return{type:"d2z",u:g*SC+f*P(6-d),d}}
+const PARTN={2:"Hunderter",1:"Zehner",0:"Einer","-1":"Zehntel","-2":"Hundertstel","-3":"Tausendstel"};
+function genBau(){
+  for(;;){const hi=rnd(-1,2),lo=rnd(-3,-2);if(hi-lo<2)continue;
+    const all=[];for(let e=hi;e>=lo;e--)all.push(e);
+    const keep=[hi,lo].concat(shuffle(all.filter(e=>e!==hi&&e!==lo)).slice(0,rnd(0,all.length-3)));
+    if(keep.length===all.length)continue;
+    const parts=keep.map(e=>({e,dg:rnd(1,9)}));let u=0;parts.forEach(p=>u+=p.dg*P(6+p.e));
+    return{type:"bau",parts:shuffle(parts),u,lo}}
+}
+const UNITS=[["€","ct",100,"Euro","Cent"],["m","cm",100,"Meter","Zentimeter"],["kg","g",1000,"Kilogramm","Gramm"],["km","m",1000,"Kilometer","Meter"]];
+function genGr(){const un=pick(UNITS),f=un[2],dmax=f===100?2:3;
+  for(;;){const d=rnd(1,dmax),fr0=rnd(1,P(d)-1);if(fr0%10===0)continue;
+    const g=rnd(0,20),small=fr0*f/P(d);if(small!==Math.floor(small))continue;
+    if(String(fr0).length===d&&Math.random()<.4)continue;/* bevorzugt Nullen nach dem Komma */
+    return{type:"gr",un:UNITS.indexOf(un),u:g*SC+fr0*P(6-d),g,small,d}}
+}
+function genBas(){return pick([genTF,genTF,genZ2D,genD2Z,genBau,genGr,genGr])()}
+
+/* ---------- Stellenwerte ---------- */
+function genName(){
+  const il=rnd(1,4),dl=pick([1,2,3,4,4]);let s=String(rnd(1,9));for(let i=1;i<il;i++)s+=rnd(0,9);let f="";for(let i=0;i<dl;i++)f+=rnd(0,9);
+  if(f.endsWith("0"))f=f.slice(0,-1)+rnd(1,9);
+  const u=+s*SC+ +f.padEnd(6,"0");const exps=[];for(let e=il-1;e>=-dl;e--)exps.push(e);
+  /* bevorzugt Stellen, die man verwechseln kann */
+  const e=Math.random()<.5?pick(exps.filter(e=>e<0||e===1)):pick(exps);
+  return{type:"name",u,d:dl,e}}
+function distinctDigits(n,firstNZ){const ds=shuffle([0,1,2,3,4,5,6,7,8,9]);if(firstNZ&&ds[0]===0)[ds[0],ds[1]]=[ds[1],ds[0]];return ds.slice(0,n)}
+function genDigit(){const il=rnd(1,3),dl=rnd(2,4),ds=distinctDigits(il+dl,true);if(ds[ds.length-1]===0){const t=ds[ds.length-1];ds[ds.length-1]=ds[ds.length-2];ds[ds.length-2]=t}
+  const s=ds.join(""),u=+s.slice(0,il)*SC+ +s.slice(il).padEnd(6,"0");
+  const exps=[];for(let e=il-1;e>=-dl;e--)exps.push(e);
+  const e=pick(exps.filter(x=>x<0).concat(exps.filter(x=>x<0)).concat(exps));
+  return{type:"digit",u,d:dl,e,ans:digitAt(u,e)}}
+function genKomma(){
+  for(;;){const n=rnd(4,6),ds=distinctDigits(n,true),i=rnd(0,n-1),e=pick([1,0,-1,-1,-2,-2,-3,-3,-4,-4]),k=e+1+i;
+    if(k<0||k>n)continue;if(k===n&&Math.random()<.7)continue;if(k===0&&Math.random()<.6)continue;
+    if(ds[i]===0)continue;
+    return{type:"komma",ds,i,e,k}}
+}
+function genStw(){return pick([genName,genDigit,genKomma])()}
+function kommaStr(ds,k){const a=ds.slice(0,k).join("")||"0",b=ds.slice(k).join("");return b?a+","+b:a}
+
+/* ---------- Zahlenstrahl ---------- */
+function genZs(){
+  const s=pick([1e5,1e4,1e4,1e3,1e3]);let a,n=10;
+  if(s===1e5){a=rnd(0,8)*SC;if(Math.random()<.4)n=20}
+  else if(s===1e4){a=rnd(0,9)*SC+rnd(0,9)*1e5;if(Math.random()<.3)n=20}
+  else{a=rnd(0,9)*SC+rnd(0,99)*1e4}
+  const labels=n===20?[0,10,20]:[0,10];
+  let k;do{k=rnd(1,n-1)}while(labels.includes(k));
+  return{type:"zs",mode:Math.random()<.5?"read":"put",a,s,n,k,labels};
+}
+const zsVal=(t,k)=>t.a+k*t.s;
+const zsD=t=>t.s===1e5?1:t.s===1e4?2:3;
+
+/* ---------- Ordnen ---------- */
+function genOrd(){
+  for(let tries=0;tries<500;tries++){
+    const g=rnd(0,9),x=rnd(1,9);let y;do{y=rnd(1,9)}while(y===x);
+    const D=[0,x,y],c=[];
+    for(const a of D){if(a)c.push(""+a);for(const b of D){if(b)c.push(""+a+b);for(const e of D)if(e)c.push(""+a+b+e)}}
+    const fr=shuffle([...new Set(c)]).slice(0,6);
+    const lens=new Set(fr.map(s=>s.length));if(lens.size<3)continue;
+    let nums=fr.map(f=>({i:g,f}));
+    if(Math.random()<.3){const j=rnd(0,5);if(Math.random()<.5||g===0)nums[j].i=g+1;else nums[j].i=g-1}
+    const us=nums.map(o=>o.i*SC+ +o.f.padEnd(6,"0"));if(new Set(us).size<6)continue;
+    const dir=Math.random()<.7?"asc":"desc";
+    const t={type:"ord",nums:us,dir};
+    const c1=ordCorrect(t),c2=ordFracInt(t);if(c1.join()===c2.join())continue;
+    return t}
+}
+const ordCorrect=t=>t.nums.slice().sort((a,b)=>t.dir==="asc"?a-b:b-a);
+function ordFracInt(t){const key=u=>{const s=fmt(u),[i,f]=s.split(",");return +i*1e7+(f?+f:0)};return t.nums.slice().sort((a,b)=>(key(a)-key(b))*(t.dir==="asc"?1:-1))}
+
+/* ---------- Runden ---------- */
+function roundAt(u,e){const q=P(6+e);return Math.floor((u+q/2)/q)*q}
+function truncAt(u,e){const q=P(6+e);return Math.floor(u/q)*q}
+function chainAt(u,e,d){let v=u;for(let x=-(d-1);x<=e;x++)v=roundAt(v,x);return v}
+function genRnd(){
+  for(let tries=0;tries<500;tries++){
+    const money=Math.random()<.2;
+    let e=money?pick([0,-2]):pick([0,-1,-1,-2,-2,-3]),Pp=-e;
+    let d=money?(e===0?2:3):Math.min(4,Pp+rnd(1,2));if(d<=Pp)d=Pp+1;
+    const kind=pick(["up","down","carry","chain","up","down"]);
+    if(kind==="chain"&&d<Pp+2)continue;
+    const g=pick([0,rnd(1,9),rnd(1,9),rnd(10,99)]);
+    const f=[];for(let i=0;i<d;i++)f.push(rnd(0,9));
+    let gi=g;
+    if(kind==="up")f[Pp]=rnd(5,9);
+    if(kind==="down")f[Pp]=rnd(0,4);
+    if(kind==="chain"){f[Pp]=4;f[Pp+1]=rnd(5,9);for(let i=Pp+2;i<d;i++)f[i]=rnd(0,9)}
+    if(kind==="carry"){f[Pp]=rnd(5,9);if(Pp>0){f[Pp-1]=9;if(Pp>1&&Math.random()<.5)f[Pp-2]=9}else gi=g*10+9>99?19:g*10+9}
+    if(f[d-1]===0)f[d-1]=rnd(1,9);
+    if(kind==="chain"&&f[Pp+1]<5)continue;
+    const u=gi*SC+ +f.join("").padEnd(6,"0");
+    const t={type:"rnd",u,d,e,money};
+    if(kind==="chain"&&chainAt(u,e,d)===roundAt(u,e))continue;
+    return t}
+}
+
+/* ---------- Generator ---------- */
+const TOPICS=["bas","stw","zs","ord","rnd"];
+function gen(topic){
+  if(topic==="mix")topic=pick(["stw","zs","rnd","stw","zs","rnd","ord"]);
+  const t={bas:genBas,stw:genStw,zs:genZs,ord:genOrd,rnd:genRnd}[topic]();t.topic=topic;return t;
+}
+
+/* ---------- Prüfen ---------- */
+const OK=(info)=>({ok:true,info:info||""});
+const NO=(msg,extra)=>Object.assign({ok:false,msg},extra||{});
+const SOFT=msg=>({ok:false,msg,noPenalty:true});
+
+function checkTF(t,v){const x=TF[t.i];return x.a===v?{ok:true,info:x.e}:{ok:false,msg:x.e,final:true}}
+function checkZ2D(t,v){
+  const r=parse(v);if(r.empty)return SOFT("Schreib die Dezimalzahl in das Feld.");if(r.err)return SOFT(r.err);
+  const C=t.n*P(6-t.k);if(r.u===C)return OK();
+  const den=P(t.k);
+  for(let j=0;j<=4;j++)if(j!==t.k&&r.u===t.n*P(6-j))return NO("Schau auf den Nenner: "+den+" hat "+t.k+" "+plural(t.k,"Null","Nullen")+". Also braucht die Dezimalzahl "+t.k+" "+plural(t.k,"Stelle","Stellen")+" nach dem Komma.");
+  if(r.i===String(t.n)&&r.f===String(den))return NO("Zähler und Nenner schreibt man nicht einfach mit einem Komma nebeneinander. "+fr(t.n,den)+" bedeutet: "+t.n+" "+nm(-t.k)+".");
+  return NO("Das stimmt noch nicht. "+fr(t.n,den)+" sind "+t.n+" "+nm(-t.k)+". Die letzte Ziffer von "+t.n+" muss an der "+stelle(-t.k)+" stehen.");
+}
+function checkD2Z(t,v){
+  const zs=String(v.z==null?"":v.z).trim(),ns=String(v.n==null?"":v.n).trim();
+  if(!zs||!ns)return SOFT("Fülle Zähler und Nenner aus.");
+  if(!/^\d+$/.test(zs)||!/^\d+$/.test(ns))return SOFT("Bitte nur Ziffern eingeben.");
+  const z=+zs,n=+ns;if(n===0)return SOFT("Im Nenner darf keine 0 stehen.");
+  const pow=[10,100,1000,10000].includes(n),same=z*SC===t.u*n;
+  if(same&&pow)return OK();
+  if(same)return SOFT("Der Wert stimmt, aber das ist kein Zehnerbruch. Ein Zehnerbruch hat den Nenner 10, 100 oder 1000.");
+  const s=fmt(t.u),[gi,f]=s.split(",");
+  if(+gi>0&&pow&&z*SC===(t.u-+gi*SC)*n)return NO("Vergiss die "+gi+" "+plural(+gi,"Ganze","Ganzen")+" nicht! Ein Ganzes sind "+n+" "+(n===10?"Zehntel":n===100?"Hundertstel":"Tausendstel")+".");
+  if(!pow)return NO("Gesucht ist ein Zehnerbruch, also ein Bruch mit dem Nenner 10, 100 oder 1000.");
+  if(z===+(gi+f)||z===+f)return NO("Zähle die Stellen nach dem Komma: "+N(s)+" hat "+t.d+" "+plural(t.d,"Stelle","Stellen")+" nach dem Komma. So viele Nullen braucht der Nenner.");
+  return NO("Das stimmt noch nicht. Überlege: An welcher Stelle steht die letzte Ziffer von "+N(s)+"? Das sagt dir den Nenner.");
+}
+function checkBau(t,v){
+  const r=parse(v);if(r.empty)return SOFT("Schreib die Zahl in das Feld.");if(r.err)return SOFT(r.err);
+  if(r.u===t.u)return OK();
+  const sorted=t.parts.slice().sort((a,b)=>b.e-a.e),hi=sorted[0].e;
+  const noZero=sorted.map(p=>p.dg).join("");
+  const s=fmt(t.u);
+  const missing=[];for(let e=hi;e>=t.lo;e--)if(!t.parts.some(p=>p.e===e)&&!(e>0&&e>hi))missing.push(e);
+  if(r.raw.replace(",","")===noZero||r.raw.replace(/^0,/,"").replace(",","")===noZero)return NO("Achte auf die fehlenden Stellen. Es gibt zum Beispiel keine "+nm(missing[0])+". An diese Stelle schreibst du eine 0.");
+  if(r.raw.replace(",","")===t.parts.map(p=>p.dg).join(""))return NO("Die Teile sind durcheinander aufgezählt. Ordne sie zuerst: von den großen Stellenwerten zu den kleinen.");
+  return NO("Das stimmt noch nicht. Trag die Ziffern in eine Stellenwerttafel ein (siehe 📖 Merkwissen). Leere Stellen bekommen eine 0.");
+}
+function checkGr(t,v){
+  const as=String(v.a==null?"":v.a).trim(),bs=String(v.b==null?"":v.b).trim(),un=UNITS[t.un];
+  if(!as||!bs)return SOFT("Fülle beide Felder aus. Steht vorne nichts, schreibst du 0.");
+  if(!/^\d+$/.test(as)||!/^\d+$/.test(bs))return SOFT("Bitte nur Ziffern eingeben.");
+  const a=+as,b=+bs;
+  if(a===t.g&&b===t.small)return OK();
+  const msgs=[];
+  if(a!==t.g)msgs.push("Die Zahl vor dem Komma gibt die ganzen "+un[3]+" an.");
+  if(b!==t.small){
+    const s=fmt(t.u),f=s.split(",")[1];
+    if(b===+f)msgs.push("Die Ziffern nach dem Komma kannst du nicht einfach abschreiben. 1 "+un[0]+" = "+un[2]+" "+un[1]+". Überlege, wie viel "+un[1]+" "+N("0,"+f+" "+un[0])+" sind.");
+    else msgs.push("Rechne die "+un[3]+" nach dem Komma in "+un[4]+" um: 1 "+un[0]+" = "+un[2]+" "+un[1]+".");
+  }
+  return NO(msgs.join(" "));
+}
+function checkName(t,v){
+  if(v===t.e)return OK();
+  const side=t.e<0?"rechts":"links";
+  if(v===-t.e)return NO("Achtung, Verwechslungsgefahr! "+nm(v)+" stehen "+(v<0?"rechts":"links")+" vom Komma. Die markierte Ziffer steht aber "+side+" vom Komma.");
+  if((t.e<0&&v>=0)||(t.e>=0&&v<0))return NO("Die markierte Ziffer steht "+side+" vom Komma. "+nm(v)+" stehen "+(v<0?"rechts":"links")+" davon.");
+  return NO("Zähle vom Komma aus: "+(t.e<0?"Rechts vom Komma kommen zuerst die Zehntel, dann die Hundertstel, dann die Tausendstel, dann die Zehntausendstel.":"Links vom Komma kommen zuerst die Einer, dann die Zehner, dann die Hunderter, dann die Tausender."));
+}
+function checkDigit(t,v){
+  const s=String(v==null?"":v).trim();if(!s)return SOFT("Schreib eine Ziffer in das Feld.");
+  if(!/^\d$/.test(s))return SOFT("Gesucht ist eine einzelne Ziffer.");
+  const x=+s;if(x===t.ans)return OK();
+  for(let e=5;e>=-4;e--)if(digitAt(t.u,e)===x&&(e>=-t.d)&&(t.u>=P(6+e)||e<0))return NO("Die "+x+" steht an der "+stelle(e)+". Gesucht ist die "+stelle(t.e)+".");
+  return NO("Die Ziffer "+x+" kommt in der Zahl gar nicht vor.");
+}
+function checkKomma(t,k){
+  if(k==null)return SOFT("Tippe auf eine Lücke zwischen den Ziffern, um das Komma zu setzen.");
+  if(k===t.k)return OK();
+  const e2=k-1-t.i,dg=t.ds[t.i];
+  let m="Mit deinem Komma steht die "+dg+" an der "+stelle(e2)+". Sie soll aber an der "+stelle(t.e)+" stehen.";
+  if(t.e===-1&&e2===0)m+=" Die Zehntel stehen direkt rechts neben dem Komma.";
+  if(t.e===0&&e2===-1)m+=" Die Einer stehen direkt links neben dem Komma.";
+  return NO(m);
+}
+function checkZs(t,v){
+  const C=zsVal(t,t.k),b=fmt(t.a+t.n*t.s);
+  if(t.mode==="put"){
+    if(v==null)return SOFT("Tippe auf den Zahlenstrahl, um die Zahl einzutragen.");
+    if(v===t.k)return OK();
+    if(Math.abs(v-t.k)===1)return NO("Fast! Zähle die Striche noch einmal genau.");
+    if(v===t.n-t.k)return NO("Auf dem Zahlenstrahl werden die Zahlen nach rechts größer. Zähle vom linken Anfang aus.");
+    return NO("Dein Punkt steht bei "+N(fmt(zsVal(t,v),zsD(t)))+". Überlege zuerst: Wie groß ist ein Schritt von Strich zu Strich?");
+  }
+  const r=parse(v);if(r.empty)return SOFT("Schreib die Zahl in das Feld.");if(r.err)return SOFT(r.err);
+  if(r.u===C)return OK();
+  if(r.u===t.k*t.s)return NO("Du hast nur die Schritte gezählt. Der Zahlenstrahl beginnt aber bei "+N(fmt(t.a))+".");
+  if(r.u===t.a+t.k*t.s*10||r.u===t.a+t.k*t.s/10||r.u===t.k*t.s*10||r.u===t.k*t.s/10)return NO("Prüfe die Schrittweite: Von "+N(fmt(t.a))+" bis "+N(fmt(t.a+10*t.s))+" sind es 10 Schritte. Wie groß ist dann ein Schritt?");
+  if(Math.abs(r.u-C)===t.s)return NO("Fast! Zähle die Striche noch einmal genau.");
+  if(r.u===zsVal(t,t.n-t.k))return NO("Du hast von rechts gezählt. Zähle vom linken Anfang "+N(fmt(t.a))+" aus.");
+  return NO("Das stimmt noch nicht. Bestimme zuerst die Schrittweite: Von "+N(fmt(t.a))+" bis "+N(b)+" sind es "+t.n+" Schritte.");
+}
+function cmpWrong(t,a,b){return t.dir==="asc"?a>b:a<b}
+function pad(a,b){const da=nd(a),db=nd(b),d=Math.max(da,db);return[fmt(a,d),fmt(b,d)]}
+function checkOrd(t,v){
+  if(!v||v.length<t.nums.length||v.some(x=>x==null))return SOFT("Setze zuerst alle Zahlen in die Raupe.");
+  const C=ordCorrect(t),marks=v.map((x,i)=>x===C[i]?"ok":"bad");
+  if(marks.every(m=>m==="ok"))return OK();
+  const rev=C.slice().reverse();
+  if(v.join()===rev.join())return NO("Andersherum! Die Raupe soll "+(t.dir==="asc"?"mit der kleinsten Zahl beginnen und mit der größten enden.":"mit der größten Zahl beginnen und mit der kleinsten enden."),{marks});
+  const fi=ordFracInt(t);
+  if(v.join()===fi.join()){
+    let a=null,b=null;for(let i=0;i<v.length-1;i++)if(cmpWrong(t,v[i],v[i+1])){a=v[i];b=v[i+1];break}
+    const [pa,pb]=pad(a,b);
+    return NO("Du hast die Ziffern nach dem Komma wie eine ganze Zahl gelesen. Das klappt nicht: Vergleiche "+N(fmt(a))+" und "+N(fmt(b))+" Stelle für Stelle von links. Tipp: Hänge Nullen an: "+N(pa)+" und "+N(pb)+".",{marks});
+  }
+  for(let i=0;i<v.length-1;i++)if(cmpWrong(t,v[i],v[i+1])){const [pa,pb]=pad(v[i],v[i+1]);
+    return NO("Schau dir "+N(fmt(v[i]))+" und "+N(fmt(v[i+1]))+" noch einmal an. Tipp: Hänge Nullen an, damit beide gleich viele Stellen nach dem Komma haben: "+N(pa)+" und "+N(pb)+". Dann vergleichst du von links nach rechts.",{marks})}
+  return NO("Das stimmt noch nicht.",{marks});
+}
+function checkRnd(t,v){
+  const r=parse(v);if(r.empty)return SOFT("Schreib die gerundete Zahl in das Feld.");if(r.err)return SOFT(r.err);
+  const e=t.e,Pp=-e,R=roundAt(t.u,e),T=truncAt(t.u,e),Ch=chainAt(t.u,e,t.d),q=P(6+e);
+  const place=e===0?(t.money?"ganze Euro":"Einer"):(t.money&&e===-2?"ganze Cent":nm(e));
+  if(r.u===R){
+    if(r.d===Pp)return OK();
+    if(r.d<Pp)return SOFT("Der Wert stimmt. Beim Runden auf "+place+" schreibst du aber die "+stelle(e)+" mit hin, auch wenn dort eine 0 steht.");
+    return SOFT("Der Wert stimmt, aber nach der Rundungsstelle schreibst du keine Ziffern mehr hin.");
+  }
+  const dec=digitAt(t.u,e-1);
+  if(r.u===T&&R!==T)return NO("Du hast nur abgeschnitten. Schau auf die Ziffer rechts neben der Rundungsstelle: Sie ist "+dec+". Bei 5, 6, 7, 8 oder 9 wird aufgerundet.");
+  if(r.u===Ch&&Ch!==R)return NO("Achtung, Kettenrunden! Du darfst nicht von hinten Schritt für Schritt runden. Es zählt nur die eine Ziffer direkt rechts neben der Rundungsstelle.");
+  if(R===T&&r.u===T+q)return NO("Die Ziffer rechts neben der Rundungsstelle ist "+dec+". Bei 0, 1, 2, 3 oder 4 wird abgerundet.");
+  for(const e2 of [0,-1,-2,-3])if(e2!==e&&e2>-t.d&&r.u===roundAt(t.u,e2)&&r.d===-e2)return NO("Du hast auf "+nm(e2)+" gerundet. Gesucht ist "+place+".");
+  const ts=fmt(T,Pp);
+  if(/9$/.test(ts)){const lastDig=ts.replace(/,/,"");const bad=(ts.slice(0,-1)+"10");if(r.raw===bad||r.raw.replace(",","")===lastDig.slice(0,-1)+"10")return NO("Aus 9 und 1 werden 10. Die 10 passt nicht an eine Stelle: Es gibt einen Übertrag auf die nächste Stelle links.")}
+  if(r.d>Pp)return NO("Nach der Rundungsstelle fallen alle Ziffern weg. Unterstreiche die "+stelle(e)+" und schau auf die Ziffer rechts daneben.");
+  return NO("Das stimmt noch nicht. Unterstreiche die "+stelle(e)+" und schau auf die Ziffer rechts daneben.");
+}
+function check(t,v){
+  return({tf:checkTF,z2d:checkZ2D,d2z:checkD2Z,bau:checkBau,gr:checkGr,name:checkName,digit:checkDigit,komma:checkKomma,zs:checkZs,ord:checkOrd,rnd:checkRnd})[t.type](t,v);
+}
+
+/* ---------- Aufgabentext ---------- */
+function prompt(t){
+  switch(t.type){
+    case"tf":return"Stimmt das?";
+    case"z2d":return"Schreib den Zehnerbruch als Dezimalzahl.";
+    case"d2z":return"Schreib die Dezimalzahl als Zehnerbruch.";
+    case"bau":return"Welche Zahl ist das? Schreib sie als Dezimalzahl.";
+    case"gr":return"Schreib ohne Komma, mit zwei Einheiten.";
+    case"name":return"Welchen Stellenwert hat die markierte Ziffer?";
+    case"digit":return"Welche Ziffer steht an der "+S(stelle(t.e))+"?";
+    case"komma":return"Setze das Komma so, dass die "+S(t.ds[t.i])+" an der "+S(stelle(t.e))+" steht.";
+    case"zs":return t.mode==="read"?"Welche Zahl zeigt der Pfeil?":"Trage die Zahl "+S(fmt(zsVal(t,t.k),zsD(t)))+" auf dem Zahlenstrahl ein. Tippe an die richtige Stelle.";
+    case"ord":return"Füttere die Zahlenraupe! Ordne die Zahlen "+S(t.dir==="asc"?"von der kleinsten zur größten":"von der größten zur kleinsten")+". Tippe die Zahlen der Reihe nach an.";
+    case"rnd":{const pl=t.e===0?(t.money?"ganze Euro":"Einer"):(t.money&&t.e===-2?"ganze Cent":nm(t.e));return"Runde auf "+S(pl)+"."}
+  }
+}
+function bauText(t){const ps=t.parts.map(p=>p.dg+" "+(p.dg===1?{"-1":"Zehntel","-2":"Hundertstel","-3":"Tausendstel",0:"Einer",1:"Zehner",2:"Hunderter"}[p.e]:PARTN[p.e]));return ps.slice(0,-1).join(", ")+" und "+ps[ps.length-1]}
+
+/* ---------- Musterlösung ---------- */
+function solution(t){
+  const s=fmt(t.u||0);
+  switch(t.type){
+    case"tf":{const x=TF[t.i];return{ans:x.a?"Stimmt.":"Stimmt nicht.",text:x.e}}
+    case"z2d":{const u=t.n*P(6-t.k);return{ans:fr(t.n,P(t.k))+" = "+N(fmt(u)),text:"Der Nenner "+P(t.k)+" hat "+t.k+" "+plural(t.k,"Null","Nullen")+". Also hat die Dezimalzahl "+t.k+" "+plural(t.k,"Stelle","Stellen")+" nach dem Komma: Die letzte Ziffer von "+t.n+" kommt an die "+stelle(-t.k)+".",vis:{kind:"table",u,d:t.k}}}
+    case"d2z":{const z=Math.round(t.u/P(6-t.d));return{ans:N(s)+" = "+fr(z,P(t.d)),text:N(s)+" hat "+t.d+" "+plural(t.d,"Stelle","Stellen")+" nach dem Komma. Die letzte Ziffer steht an der "+stelle(-t.d)+", also ist der Nenner "+P(t.d)+". In den Zähler schreibst du alle Ziffern ohne Komma: "+z+".",vis:{kind:"table",u:t.u,d:t.d}}}
+    case"bau":return{ans:N(s),text:"Trag die Ziffern in die Stellenwerttafel ein. An die Stellen, die nicht genannt sind, kommt eine 0.",vis:{kind:"table",u:t.u,d:-t.lo}};
+    case"gr":{const un=UNITS[t.un];return{ans:N(s+" "+un[0])+" = "+t.g+" "+un[0]+" "+t.small+" "+un[1],text:"Vor dem Komma stehen die ganzen "+un[3]+": "+t.g+" "+un[0]+". 1 "+un[0]+" = "+un[2]+" "+un[1]+", also sind "+N("0,"+s.split(",")[1]+" "+un[0])+" genau "+t.small+" "+un[1]+"."}}
+    case"name":return{ans:nm(t.e),text:"Vom Komma aus gezählt: "+(t.e<0?"rechts kommen Zehntel, Hundertstel, Tausendstel, Zehntausendstel.":"links kommen Einer, Zehner, Hunderter, Tausender."),vis:{kind:"table",u:t.u,d:t.d,hl:t.e}};
+    case"digit":return{ans:String(t.ans),text:"In der Stellenwerttafel siehst du: An der "+stelle(t.e)+" steht die "+t.ans+".",vis:{kind:"table",u:t.u,d:t.d,hl:t.e}};
+    case"komma":{const str=kommaStr(t.ds,t.k);return{ans:N(str),text:"Die "+t.ds[t.i]+" soll an der "+stelle(t.e)+" stehen. "+(t.e<0?"Rechts vom Komma kommen zuerst die Zehntel, dann Hundertstel, Tausendstel und Zehntausendstel.":"Links vom Komma kommen zuerst die Einer, dann die Zehner.")+(t.k===0?" Vor das Komma schreibst du eine 0.":"")}}
+    case"zs":{const step=fmt(t.s);return{ans:N(fmt(zsVal(t,t.k),zsD(t))),text:"Von "+N(fmt(t.a))+" bis "+N(fmt(t.a+10*t.s))+" sind es 10 Schritte. Ein Schritt ist also "+N(step)+". Der gesuchte Strich ist "+t.k+" Schritte vom Anfang entfernt: "+N(fmt(t.a))+" + "+t.k+" · "+N(step)+" = "+N(fmt(zsVal(t,t.k),zsD(t)))+".",vis:{kind:"line"}}}
+    case"ord":{const C=ordCorrect(t);return{ans:C.map(u=>N(fmt(u))).join(t.dir==="asc"?" &lt; ":" &gt; "),text:"Vergleiche Stelle für Stelle von links: zuerst die Ganzen, dann die Zehntel, dann die Hundertstel, dann die Tausendstel. Wenn du Nullen anhängst, haben alle Zahlen gleich viele Stellen: "+C.map(u=>N(fmt(u,3))).join(", ")+".",vis:{kind:"raupe"}}}
+    case"rnd":{const R=roundAt(t.u,t.e),dec=digitAt(t.u,t.e-1);return{ans:N(fmt(t.u,t.d)+(t.money?" €":""))+" ≈ "+N(fmt(R,-t.e)+(t.money?" €":"")),text:"Die Rundungsstelle ist die "+stelle(t.e)+". Rechts daneben steht eine "+dec+". "+(dec>=5?"Bei 5 bis 9 wird aufgerundet: Die Ziffer an der Rundungsstelle wird um 1 größer.":"Bei 0 bis 4 wird abgerundet: Die Ziffer an der Rundungsstelle bleibt gleich.")+" Alle Ziffern rechts von der Rundungsstelle fallen weg.",vis:{kind:"round"}}}
+  }
+}
+
+return{SC,P,fmt,parse,nd,U,nm,stelle,digitAt,TF,UNITS,gen,check,prompt,solution,bauText,kommaStr,zsVal,zsD,ordCorrect,ordFracInt,roundAt,truncAt,chainAt,TOPICS,
+  _g:{genTF,genZ2D,genD2Z,genBau,genGr,genName,genDigit,genKomma,genZs,genOrd,genRnd}};
+})();
+
+
+</script>
+<script>
+{
+const $=q=>document.querySelector(q);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const F=L.fmt;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KEY="dezimalheft";
+const LEN={stw:8,zs:8,ord:4,rnd:8,mix:8};
+const S={tab:"bas",task:null,idx:0,len:8,lives:3,res:[],tries:0,done:false,over:false,won:false,ans:null,stats:store.get(KEY+"-stats",{stars:0,rounds:0,right:0})};
+const PRAISE=["Super!","Klasse!","Stark!","Prima!","Toll!","Spitze!"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Kopf: Statistik, Fortschritt, Leben ---------- */
+function renderStats(){$("#stats").innerHTML='<span class="stat">⭐ <b>'+S.stats.stars+'</b> Sterne</span><span class="stat">🏆 <b>'+S.stats.rounds+'</b> Runden</span><span class="stat">✔ <b>'+S.stats.right+'</b> richtig</span>'}
+function renderBar(){
+  const p=$("#prog");p.innerHTML="";
+  for(let i=0;i<S.len;i++){const s=el("i",S.res[i]||(i===S.idx&&!S.won&&!S.over?"now":""));p.appendChild(s)}
+  p.appendChild(el("span","goal","🏁"));
+  $("#progTxt").innerHTML=S.won?"<b>Runde geschafft!</b>":"Aufgabe <b>"+Math.min(S.idx+1,S.len)+"</b> von "+S.len;
+  const h=$("#hearts");h.innerHTML="";h.setAttribute("aria-label",S.lives+" von 3 Leben");
+  for(let i=0;i<3;i++)h.appendChild(el("span","heart"+(i>=S.lives?" lost":""),"❤️"));
+}
+function loseLife(){
+  S.lives=Math.max(0,S.lives-1);renderBar();
+  const hs=document.querySelectorAll(".heart");const h=hs[S.lives];if(h){h.classList.add("break")}
+  const g=$("#gamebar");g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");
+}
+
+/* ---------- Hilfen zur Darstellung ---------- */
+function numSpans(str,opt){
+  opt=opt||{};const [a,b]=str.split(",");let h="";
+  for(let j=0;j<a.length;j++){const e=a.length-1-j;h+='<span class="dg" data-e="'+e+'">'+a[j]+"</span>"}
+  if(b!=null){h+='<span class="cm">,</span>';for(let j=0;j<b.length;j++)h+='<span class="dg" data-e="'+(-j-1)+'">'+b[j]+"</span>"}
+  return h;
+}
+function input(len,label,mode){const i=el("input","fin");i.style.setProperty("--len",len);i.setAttribute("aria-label",label);i.setAttribute("autocomplete","off");i.setAttribute("inputmode",mode||"decimal");return i}
+function okBtn(){const b=el("button","btn main okbtn","OK");b.id="okBtn";b.type="button";b.onclick=check;const w=el("span","okwrap");w.appendChild(b);return w}
+function swTable(u,d,hl){
+  const hi=Math.max(0,Math.floor(Math.log10(Math.max(1,Math.floor(u/L.SC)))));const ex=[];for(let e=hi;e>=-d;e--)ex.push(e);
+  const sh={3:"T",2:"H",1:"Z",0:"E","-1":"z","-2":"h","-3":"t","-4":"zt"};
+  let h='<table class="swt"><tr>'+ex.map(e=>'<th title="'+L.nm(e)+'" class="'+(e===-1?"k ":"")+(e===hl?"hl":"")+'">'+sh[e]+"</th>").join("")+"</tr><tr>";
+  h+=ex.map(e=>'<td class="'+(e===-1?"k ":"")+(e===hl?"hl":"")+'">'+L.digitAt(u,e)+"</td>").join("")+"</tr></table>";
+  return h;
+}
+
+/* ---------- Zahlenstrahl zeichnen ---------- */
+let zsRO=null;
+function drawZs(box,t,o){
+  const W=Math.max(260,box.clientWidth||600),H=140,x0=26,x1=W-26,y=70,dx=(x1-x0)/t.n;const X=i=>x0+i*dx;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Zahlenstrahl">';
+  s+='<rect class="zhit" x="0" y="0" width="'+W+'" height="'+H+'"/>';
+  s+='<line class="zl" x1="'+(x0-14)+'" y1="'+y+'" x2="'+(x1+18)+'" y2="'+y+'"/><path d="M'+(x1+18)+' '+y+' l-10 -6 v12 z" fill="currentColor" style="color:var(--text)"/>';
+  for(let i=0;i<=t.n;i++){const lab=t.labels.includes(i),mid=i%5===0;const h=lab?16:mid?12:7;
+    s+='<line class="zt" x1="'+X(i)+'" y1="'+(y-h)+'" x2="'+X(i)+'" y2="'+(y+h)+'"/>';
+    if(lab)s+='<text class="zlab" x="'+X(i)+'" y="'+(y+42)+'" text-anchor="middle">'+F(L.zsVal(t,i))+"</text>"}
+  if(o.arrow!=null){const x=X(o.arrow);s+='<path class="zarr" d="M'+x+' '+(y-14)+' l-9 -16 h18 z"/><text class="zq" x="'+x+'" y="'+(y-36)+'" text-anchor="middle">?</text>'}
+  if(o.mark!=null){const x=X(o.mark);s+='<circle class="zmk '+(o.markCls||"")+'" cx="'+x+'" cy="'+y+'" r="8"/><path class="zmk '+(o.markCls||"")+'" d="M'+x+' '+(y-14)+' l-9 -16 h18 z"/>'}
+  if(o.sol!=null){const x=X(o.sol);s+='<circle class="zsol" cx="'+x+'" cy="'+y+'" r="7"/><text class="zsollab" x="'+x+'" y="'+(y-22)+'" text-anchor="middle">'+F(L.zsVal(t,o.sol),L.zsD(t))+"</text>"}
+  s+="</svg>";box.innerHTML=s;box._X={x0,dx,W};
+}
+function zsBox(t,o){
+  const box=el("div","zsfig");const draw=()=>{if(!box.isConnected){if(box._ro&&box._seen)box._ro.disconnect();return}box._seen=true;drawZs(box,t,typeof o==="function"?o():o)};
+  requestAnimationFrame(draw);if(window.ResizeObserver){const ro=new ResizeObserver(draw);ro.observe(box);box._ro=ro}
+  box._draw=draw;return box;
+}
+
+/* ---------- Aufgabe anzeigen ---------- */
+function renderTask(){
+  const t=S.task,box=$("#task");box.innerHTML="";S.ans=null;S.inputs=[];
+  box.appendChild(el("p","q",L.prompt(t)));
+  const st=el("div","stage");box.appendChild(st);
+  const row=()=>{const r=el("div","row");st.appendChild(r);return r};
+  switch(t.type){
+    case"tf":{st.appendChild(el("div","stmt",L.TF[t.i].s));const r=el("div","tfrow");
+      [["👍 Stimmt",true],["👎 Stimmt nicht",false]].forEach(([tx,v])=>{const b=el("button","btn tfbtn",tx);b.type="button";b.onclick=()=>{S.ans=v;S.tfBtn=b;check()};r.appendChild(b)});st.appendChild(r);break}
+    case"z2d":{const r=row();const f=el("span","frac",'<span class="sn">'+t.n+'</span><span class="bar"></span><span class="sn">'+L.P(t.k)+"</span>");
+      r.append(f,el("span","eqs","="));const i=input(5,"Dezimalzahl");r.append(i,okBtn());S.inputs=[i];break}
+    case"d2z":{const r=row();r.appendChild(el("span","big",numSpans(F(t.u))));r.appendChild(el("span","eqs","="));
+      const f=el("span","frac");const z=input(4,"Zähler","numeric"),n=input(4,"Nenner","numeric");f.append(z,el("span","bar"),n);r.append(f,okBtn());S.inputs=[z,n];break}
+    case"bau":{st.appendChild(el("div","stmt",L.bauText(t)));const r=row();r.appendChild(el("span","eqs","="));const i=input(6,"Dezimalzahl");r.append(i,okBtn());S.inputs=[i];break}
+    case"gr":{const un=L.UNITS[t.un];const r=row();r.appendChild(el("span","big",numSpans(F(t.u))+'<span class="unit"> '+un[0]+"</span>"));r.appendChild(el("span","eqs","="));
+      const a=input(2,un[3],"numeric"),b=input(3,un[4],"numeric");const g1=el("span","nw"),g2=el("span","nw");g1.append(a,el("span","unit",un[0]));g2.append(b,el("span","unit",un[1]));r.append(g1,g2,okBtn());S.inputs=[a,b];break}
+    case"name":{const b=el("div","big",numSpans(F(t.u,t.d)));const m=b.querySelector('.dg[data-e="'+t.e+'"]');if(m)m.classList.add("mark");st.appendChild(b);
+      const c=el("div","chips");[3,2,1,0,-1,-2,-3,-4].forEach(e=>{const x=el("button","chip"+(e<0?"":" side"),L.nm(e));x.type="button";x.dataset.e=e;x.onclick=()=>{if(S.done||S.over||x.disabled)return;S.ans=e;S.chip=x;check()};c.appendChild(x)});st.appendChild(c);break}
+    case"digit":{st.appendChild(el("div","big",numSpans(F(t.u,t.d))));const r=row();r.appendChild(el("span","",'Ziffer an der <strong>'+L.stelle(t.e)+"</strong>:"));const i=input(1,"Ziffer","numeric");i.maxLength=1;r.append(i,okBtn());S.inputs=[i];break}
+    case"komma":{const k=el("div","kom");const lead=el("span","lead hidden","0");k.appendChild(lead);
+      const gaps=[];const mk=j=>{const g=el("button","gap");g.type="button";g.setAttribute("aria-label","Komma an Position "+j);g.onclick=()=>{if(S.done||S.over)return;S.ans=j;gaps.forEach((x,q)=>{x.classList.toggle("on",q===j);x.textContent=q===j&&j<t.ds.length?",":"";x.classList.remove("ok","bad")});lead.classList.toggle("hidden",j!==0);pv.innerHTML=j==null?"":"Deine Zahl: "+'<span class="inum">'+L.kommaStr(t.ds,j)+"</span>"};gaps.push(g);return g};
+      for(let j=0;j<=t.ds.length;j++){k.appendChild(mk(j));if(j<t.ds.length)k.appendChild(el("span","d",String(t.ds[j])))}
+      S.gaps=gaps;const r=row();const pv=el("span","preview","Tippe zwischen die Ziffern.");r.append(k);st.appendChild(r);const r2=row();r2.append(pv,okBtn());break}
+    case"zs":{
+      if(t.mode==="read"){st.appendChild(zsBox(t,{arrow:t.k}));const r=row();r.appendChild(el("span","",'Der Pfeil zeigt auf'));const i=input(6,"Zahl am Pfeil");r.append(i,okBtn());S.inputs=[i]}
+      else{const opts=()=>({mark:S.ans,markCls:S.markCls});const b=zsBox(t,opts);b.classList.add("tap");b.tabIndex=0;b.setAttribute("aria-label","Zahlenstrahl: mit Pfeiltasten oder Tippen einen Strich wählen");
+        const set=k=>{if(S.done||S.over)return;S.ans=Math.max(0,Math.min(t.n,k));S.markCls="";b._draw()};
+        b.addEventListener("pointerdown",ev=>{const r=b.getBoundingClientRect(),X=b._X;const x=(ev.clientX-r.left)/r.width*X.W;set(Math.round((x-X.x0)/X.dx))});
+        b.addEventListener("keydown",ev=>{if(ev.key==="ArrowRight"||ev.key==="ArrowLeft"){ev.preventDefault();set((S.ans==null?Math.floor(t.n/2):S.ans)+(ev.key==="ArrowRight"?1:-1))}});
+        S.zsb=b;st.appendChild(b);const r=row();r.append(el("span","preview","Tippe auf den passenden Strich."),okBtn())}
+      break}
+    case"ord":{S.ans=new Array(t.nums.length).fill(null);S.pool=t.nums.slice().sort(()=>Math.random()-.5);
+      const rb=el("div","raupebox");rb.appendChild(el("div","rcap",t.dir==="asc"?"<span>◀ kleinste Zahl</span><span>größte Zahl ▶</span>":"<span>◀ größte Zahl</span><span>kleinste Zahl ▶</span>"));
+      const ra=el("div","raupe");rb.appendChild(ra);st.appendChild(rb);const pool=el("div","pool");st.appendChild(pool);S.raupeEl=ra;S.poolEl=pool;renderRaupe();
+      const r=row();const back=el("button","btn","↺ Alle zurück");back.type="button";back.id="backBtn";back.onclick=()=>{if(S.done||S.over)return;S.ans.forEach(u=>{if(u!=null)S.pool.push(u)});S.ans.fill(null);clearMarks();renderRaupe()};
+      r.append(back,el("span","leaf","Tippe ein Raupenteil an, um seine Zahl zurückzulegen."),okBtn());break}
+    case"rnd":{const r=row();const b=el("span","big",numSpans(F(t.u,t.d))+(t.money?'<span class="unit"> €</span>':""));b.id="rndNum";r.append(b,el("span","eqs","≈"));const i=input(6,"gerundete Zahl");r.appendChild(i);if(t.money)r.appendChild(el("span","unit","€"));r.appendChild(okBtn());S.inputs=[i];break}
+  }
+  S.inputs.forEach(i=>i.addEventListener("input",()=>{i.classList.remove("bad","ok");if(i.getAttribute("inputmode")==="decimal")i.value=i.value.replace(".",",")}));
+  const f=S.inputs[0];if(f&&window.matchMedia("(pointer:fine)").matches)f.focus({preventScroll:true});
+}
+const HEAD='<svg class="head" viewBox="0 0 100 100" aria-hidden="true"><path d="M40 14 Q30 0 22 6" stroke="var(--raupe2)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M60 14 Q70 0 78 6" stroke="var(--raupe2)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="22" cy="6" r="5" fill="var(--ord)"/><circle cx="78" cy="6" r="5" fill="var(--ord)"/><circle cx="50" cy="55" r="40" fill="var(--raupe)" stroke="var(--raupe2)" stroke-width="3"/><circle cx="36" cy="46" r="10" fill="#fff"/><circle cx="64" cy="46" r="10" fill="#fff"/><circle cx="39" cy="48" r="5" fill="#25303f"/><circle cx="67" cy="48" r="5" fill="#25303f"/><path d="M34 70 Q50 84 66 70" stroke="#25303f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="26" cy="66" r="6" fill="#f28fb0" opacity=".7"/><circle cx="74" cy="66" r="6" fill="#f28fb0" opacity=".7"/></svg>';
+function renderRaupe(){
+  const t=S.task,ra=S.raupeEl,pool=S.poolEl;ra.innerHTML="";pool.innerHTML="";
+  const segs=S.ans.map((u,i)=>{const b=el("button","seg"+(u==null?" empty":""),u==null?String(i+1):"<span>"+F(u)+"</span>");b.type="button";b.setAttribute("aria-label",u==null?"leerer Platz "+(i+1):"Platz "+(i+1)+": "+F(u)+", zurücklegen");
+    b.onclick=()=>{if(S.done||S.over||u==null)return;S.ans[i]=null;S.pool.push(u);clearMarks();renderRaupe()};return b});
+  const head=el("span","");head.innerHTML=HEAD;
+  if(t.dir==="asc"){segs.forEach(s=>ra.appendChild(s));ra.appendChild(head.firstChild)}else{segs.forEach(s=>ra.appendChild(s));ra.appendChild(head.firstChild)}
+  S.pool.forEach(u=>{const c=el("button","card",F(u));c.type="button";c.onclick=()=>{if(S.done||S.over)return;const j=S.ans.indexOf(null);if(j<0)return;S.ans[j]=u;S.pool.splice(S.pool.indexOf(u),1);clearMarks();renderRaupe()};pool.appendChild(c)});
+  if(!S.pool.length)pool.appendChild(el("span","leaf","Alle Zahlen sind in der Raupe. Prüfe mit OK."));
+  if(S.ordMarks)ra.querySelectorAll(".seg").forEach((s,i)=>s.classList.add(S.ordMarks[i]));
+}
+function clearMarks(){S.ordMarks=null}
+
+/* ---------- Prüfen ---------- */
+function answerValue(){
+  const t=S.task;
+  switch(t.type){
+    case"d2z":return{z:S.inputs[0].value,n:S.inputs[1].value};
+    case"gr":return{a:S.inputs[0].value,b:S.inputs[1].value};
+    case"tf":case"name":case"komma":case"zs":if(t.type==="zs"&&t.mode==="read")return S.inputs[0].value;return S.ans;
+    case"ord":return S.ans.slice();
+    default:return S.inputs[0].value;
+  }
+}
+function note(cls,html){const n=$("#note");n.className="note "+cls;n.innerHTML=html;n.classList.remove("hidden")}
+function lock(){S.inputs.forEach(i=>i.disabled=true);const b=$("#okBtn");if(b)b.disabled=true;document.querySelectorAll("#task .tfbtn,#task .chip,#task .gap,#task .card,#task .seg").forEach(b=>b.disabled=true)}
+function check(){
+  if(S.done||S.over||S.won)return;
+  const t=S.task,r=L.check(t,answerValue());
+  if(r.ok){
+    S.done=true;S.res[S.idx]=S.tries===0?"good":"meh";if(S.tries===0){S.stats.right++;store.set(KEY+"-stats",S.stats);renderStats()}
+    markInputs("ok");if(t.type==="tf")S.tfBtn.classList.add("ok");if(t.type==="name")S.chip.classList.add("ok");
+    if(t.type==="komma")S.gaps[S.ans].classList.add("ok");if(t.type==="zs"&&t.mode==="put"){S.markCls="ok";S.zsb._draw()}
+    if(t.type==="ord"){S.ordMarks=r.marks||S.ans.map(()=>"ok");renderRaupe()}
+    lock();
+    note("good",'<span class="nstamp">'+pick(PRAISE)+"</span><p><strong>Richtig!</strong> "+(S.tries===0?"Gleich beim ersten Versuch.":"Gut, dass du drangeblieben bist.")+"</p>"+(r.info?"<p>"+r.info+"</p>":""));
+    showNext(S.idx+1>=S.len?"Runde abschließen ▶":"Weiter ▶");renderBar();return;
+  }
+  if(r.noPenalty){note("soft","<p>"+r.msg+"</p>");return}
+  S.tries++;loseLife();
+  markInputs("bad");
+  if(t.type==="name"){S.chip.classList.add("bad");S.chip.disabled=true}
+  if(t.type==="komma")S.gaps[S.ans].classList.add("bad");
+  if(t.type==="zs"&&t.mode==="put"){S.markCls="bad";S.zsb._draw()}
+  if(t.type==="ord"){S.ordMarks=r.marks;renderRaupe()}
+  if(t.type==="rnd"){const b=$("#rndNum");b.classList.add("hint");const rp=b.querySelector('.dg[data-e="'+t.e+'"]'),dc=b.querySelector('.dg[data-e="'+(t.e-1)+'"]');if(rp)rp.classList.add("rp");if(dc)dc.classList.add("dec")}
+  if(t.type==="tf"){S.tfBtn.classList.add("bad");S.done=true;S.res[S.idx]="bad";lock()}
+  if(S.lives===0){gameOver(r.msg);return}
+  if(r.final){note("bad","<p><strong>Leider nicht.</strong> "+r.msg+"</p>");showNext(S.idx+1>=S.len?"Runde abschließen ▶":"Weiter ▶");renderBar();return}
+  note("bad","<p><strong>Noch nicht.</strong> "+r.msg+"</p><p>Probier es noch einmal.</p>");
+}
+function markInputs(c){const t=S.task;S.inputs.forEach((i,j)=>{if(!i.value.trim())return;let cc=c;
+  if(c==="bad"&&t.type==="gr")cc=+i.value===(j?t.small:t.g)?"ok":"bad";
+  i.classList.remove("ok","bad");i.classList.add(cc)})}
+function showNext(tx){const b=$("#nextBtn");b.textContent=tx;b.classList.remove("hidden");if(window.matchMedia("(pointer:fine)").matches)b.focus({preventScroll:true})}
+function stamp(tx){const s=$("#stamp");s.textContent=tx;s.classList.remove("hidden");s.style.animation="none";void s.offsetWidth;s.style.animation="";clearTimeout(stamp._t);stamp._t=setTimeout(()=>s.classList.add("hidden"),1400)}
+function gameOver(msg){
+  S.over=true;lock();S.res[S.idx]="bad";renderBar();
+  note("bad","<p><strong>Oh nein, alle Leben sind weg!</strong> "+msg+"</p><p>Schau dir die Lösung an und starte dann eine neue Runde. Du schaffst das!</p>");
+  showNext("Neue Runde ▶");
+}
+
+/* ---------- Ablauf ---------- */
+function newRound(){
+  S.len=LEN[S.tab];S.idx=0;S.lives=3;S.res=[];S.won=false;S.over=false;nextTask(true);
+}
+function nextTask(first){
+  if(!first)S.idx++;
+  closeSol();$("#note").classList.add("hidden");$("#nextBtn").classList.add("hidden");
+  if(S.idx>=S.len){win();return}
+  S.task=L.gen(S.tab);S.tries=0;S.done=false;S.ordMarks=null;S.markCls="";
+  renderTask();renderBar();
+  if(!first)$("#gamebar").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function win(){
+  S.won=true;const good=S.res.filter(x=>x==="good").length;
+  S.stats.stars+=S.lives;S.stats.rounds++;store.set(KEY+"-stats",S.stats);renderStats();renderBar();
+  const box=$("#task");box.innerHTML="";
+  const w=el("div","win");
+  w.innerHTML="<h2>Runde geschafft!</h2><div class=\"stars\" aria-label=\""+S.lives+" von 3 Sternen\">"+[0,1,2].map(i=>'<span class="'+(i<S.lives?"":"off")+'">⭐</span>').join("")+"</div><p><strong>"+good+" von "+S.len+"</strong> Aufgaben hast du gleich beim ersten Versuch gelöst.</p><p>"+(S.lives===3?"Kein Leben verloren, perfekt!":S.lives===2?"Nur ein Leben verloren, sehr gut!":"Geschafft! Schaffst du die nächste Runde mit mehr Leben?")+"</p>";
+  box.appendChild(w);fireworks();
+  showNext("Neue Runde ▶");
+}
+$("#nextBtn").onclick=()=>{if(S.won||S.over)newRound();else nextTask(false)};
+$("#roundBtn").onclick=newRound;
+
+/* ---------- Lösung ---------- */
+function openSol(){
+  if(S.won)return;const t=S.task,s=L.solution(t),p=$("#solution");
+  p.innerHTML="<h2>Lösung</h2><div class=\"ans\">"+s.ans+"</div><p>"+s.text+"</p>";
+  const v=el("div","vis");p.appendChild(v);
+  if(s.vis){
+    if(s.vis.kind==="table")v.innerHTML=swTable(s.vis.u,s.vis.d,s.vis.hl);
+    if(s.vis.kind==="line")v.appendChild(zsBox(t,{sol:t.k,arrow:t.mode==="read"?t.k:null}));
+    if(s.vis.kind==="raupe")v.innerHTML='<div class="pool">'+L.ordCorrect(t).map(u=>'<span class="card">'+F(u)+"</span>").join(t.dir==="asc"?"&lt;":"&gt;")+"</div>";
+    if(s.vis.kind==="round"){const b=el("div","big hint",numSpans(F(t.u,t.d)));const rp=b.querySelector('.dg[data-e="'+t.e+'"]'),dc=b.querySelector('.dg[data-e="'+(t.e-1)+'"]');if(rp)rp.classList.add("rp");if(dc)dc.classList.add("dec");v.appendChild(b);v.appendChild(el("p","leaf","Unterstrichen: Rundungsstelle. Gelb: die Ziffer, die entscheidet."))}
+  }
+  p.classList.remove("hidden");
+  if(!S.done&&!S.over){S.done=true;S.res[S.idx]="meh";lock();renderBar();note("soft","<p>Schau dir die Lösung in Ruhe an. Diese Aufgabe zählt nicht als richtig, aber du verlierst auch kein Leben.</p>");showNext(S.idx+1>=S.len?"Runde abschließen ▶":"Weiter ▶")}
+  p.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function closeSol(){const p=$("#solution");p.classList.add("hidden");p.querySelectorAll(".zsfig").forEach(b=>b._ro&&b._ro.disconnect())}
+$("#solBtn").onclick=openSol;
+
+/* ---------- Merkwissen ---------- */
+const sw=(cols,vals,kcol)=>'<table class="swt"><tr>'+cols.map((c,i)=>'<th class="'+(i===kcol?"k":"")+'">'+c+"</th>").join("")+"</tr><tr>"+vals.map((v,i)=>'<td class="'+(i===kcol?"k":"")+'">'+v+"</td>").join("")+"</tr></table>";
+const fr=(z,n)=>'<span class="ifr"><span>'+z+'</span><span>'+n+"</span></span>";
+const n=x=>'<span class="inum">'+x+"</span>";
+const MERK={
+ bas:"<h2>Merkwissen</h2><p>In der <strong>Stellenwerttafel</strong> geht es nach dem Komma weiter mit Zehnteln (z), Hundertsteln (h) und Tausendsteln (t):</p>"+sw(["H","Z","E","z","h","t"],["","","3","0","5","7"],3)+"<p>Das ist "+n("3,057")+": 3 Einer, 0 Zehntel, 5 Hundertstel, 7 Tausendstel.</p><ul><li>"+n("0,1")+" = "+fr(1,10)+" = 1 Zehntel, "+n("0,01")+" = "+fr(1,100)+" = 1 Hundertstel, "+n("0,001")+" = "+fr(1,1000)+" = 1 Tausendstel</li><li>10 Tausendstel = 1 Hundertstel, 10 Hundertstel = 1 Zehntel, 10 Zehntel = 1 Einer</li><li>Fehlt eine Stelle, schreibst du eine <strong>0</strong>: 3 Einer und 5 Hundertstel = "+n("3,05")+"</li><li>Nullen ganz hinten nach dem Komma ändern nichts: "+n("0,5")+" = "+n("0,50")+"</li><li>Nach dem Komma liest man jede Ziffer einzeln: "+n("2,34")+" heißt „zwei Komma drei vier“.</li><li>Größen: 1 € = 100 ct, 1 m = 100 cm, 1 kg = 1000 g, 1 km = 1000 m. Also "+n("2,05 €")+" = 2 € 5 ct und "+n("1,5 m")+" = 1 m 50 cm.</li></ul>",
+ stw:"<h2>Merkwissen</h2><p>Zähle immer <strong>vom Komma aus</strong>:</p>"+sw(["T","H","Z","E","z","h","t","zt"],["5","2","8","1","4","6","9","3"],4)+"<ul><li>Links vom Komma: Einer, Zehner, Hunderter, Tausender</li><li>Rechts vom Komma: Zehntel, Hundertstel, Tausendstel, Zehntausendstel</li><li>Vorsicht: <strong>Zehner</strong> und <strong>Zehntel</strong> klingen ähnlich, stehen aber auf verschiedenen Seiten. Die Einer haben keinen Partner rechts vom Komma.</li><li>Die Zehntel stehen direkt <strong>rechts</strong> neben dem Komma, die Einer direkt <strong>links</strong> davon.</li></ul>",
+ zs:"<h2>Merkwissen</h2><ul><li>Bestimme zuerst die <strong>Schrittweite</strong>: Wie weit ist es von einer Zahl zur nächsten beschrifteten Zahl? Wie viele Schritte sind es dazwischen?</li><li>Von "+n("2,3")+" bis "+n("2,4")+" sind es 10 Schritte. Ein Schritt ist "+n("0,01")+".</li><li>Dann zählst du vom <strong>Anfang</strong> aus: 7 Schritte nach "+n("2,3")+" kommt "+n("2,37")+".</li><li>Der lange Strich in der Mitte ist die Hälfte: "+n("2,35")+".</li></ul>",
+ ord:"<h2>Merkwissen</h2><ul><li>Vergleiche <strong>Stelle für Stelle von links</strong>: erst die Ganzen, dann die Zehntel, dann die Hundertstel …</li><li>Die erste Stelle, an der sich die Zahlen unterscheiden, entscheidet.</li><li>Tipp: Hänge Nullen an, bis alle gleich viele Stellen haben: "+n("3,5")+" → "+n("3,500")+", "+n("3,45")+" → "+n("3,450")+", "+n("3,405")+".</li><li>Mehr Ziffern heißt <strong>nicht</strong> größer: "+n("3,5")+" &gt; "+n("3,405")+".</li></ul>",
+ rnd:"<h2>Merkwissen</h2><ul><li>Unterstreiche die <strong>Rundungsstelle</strong>.</li><li>Schau nur auf die Ziffer <strong>direkt rechts daneben</strong>.</li><li>Bei 0, 1, 2, 3, 4 wird <strong>abgerundet</strong>: Die Rundungsstelle bleibt.</li><li>Bei 5, 6, 7, 8, 9 wird <strong>aufgerundet</strong>: Die Rundungsstelle wird um 1 größer.</li><li>Alle Ziffern rechts von der Rundungsstelle fallen weg.</li><li>Aus 9 + 1 wird 10: "+n("2,97")+" ≈ "+n("3,0")+" (auf Zehntel). Die 0 an der Rundungsstelle bleibt stehen!</li><li>Kein Kettenrunden: "+n("2,346")+" ≈ "+n("2,3")+", nicht 2,4.</li></ul>"
+};
+function renderMerk(){$("#merk").innerHTML=S.tab==="mix"?MERK.stw+MERK.zs.replace("<h2>Merkwissen</h2>","")+MERK.ord.replace("<h2>Merkwissen</h2>","")+MERK.rnd.replace("<h2>Merkwissen</h2>",""):MERK[S.tab]}
+$("#merkBtn").onclick=()=>{const m=$("#merk");if(m.classList.contains("hidden")){renderMerk();m.classList.remove("hidden");m.scrollIntoView({block:"nearest",behavior:"smooth"})}else m.classList.add("hidden")};
+
+/* ---------- Reiter ---------- */
+function setTab(k){
+  S.tab=k;store.set(KEY+"-tab",k);
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.kind===k?"true":"false"));
+  document.documentElement.style.setProperty("--tab","var(--"+k+")");
+  const w=k==="bas";$("#wissen").classList.toggle("hidden",!w);$("main").classList.toggle("wide",w);
+  ["#gamebar","#task","#more","#note","#nextBtn"].forEach(q=>{if(w)$(q).classList.add("hidden");else if(q!=="#note"&&q!=="#nextBtn")$(q).classList.remove("hidden")});
+  closeSol();$("#merk").classList.add("hidden");$("#stamp").classList.add("hidden");
+  if(w)return;
+  newRound();
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setTab(t.dataset.kind));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{setTab(b.dataset.go);window.scrollTo({top:0,behavior:"smooth"})});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;if(!$("#qrOverlay").classList.contains("hidden"))return;
+  const nb=$("#nextBtn");
+  if(!nb.classList.contains("hidden")&&(e.target===document.body||e.target===nb||e.target.tagName==="INPUT")){e.preventDefault();nb.click();return}
+  if(e.target.tagName==="INPUT"||(e.target.classList&&e.target.classList.contains("zsfig"))){e.preventDefault();check()}
+});
+
+/* ---------- Feuerwerk ---------- */
+function fireworks(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#fx"),x=c.getContext("2d"),dpr=window.devicePixelRatio||1;
+  const W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr;
+  const cols=["#ff5a5f","#ffd23f","#3ec300","#3fa7ff","#c45cff","#ff8c42","#ffffff"];
+  const P=[];let t0=performance.now(),bursts=0;
+  const burst=()=>{const cx=W*(.15+Math.random()*.7),cy=H*(.15+Math.random()*.35),col=cols[Math.floor(Math.random()*cols.length)],N=60;
+    for(let i=0;i<N;i++){const a=Math.PI*2*i/N,s=(2+Math.random()*4)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:Math.random()<.2?"#fff":col})}};
+  const loop=now=>{
+    const el2=now-t0;if(bursts<7&&el2>bursts*330){burst();bursts++}
+    x.clearRect(0,0,W,H);
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.06*dpr;p.vx*=.985;p.vy*=.985;p.l-=.012;if(p.l>0){x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.6*dpr,0,7);x.fill()}}
+    x.globalAlpha=1;
+    if(el2<3600)requestAnimationFrame(loop);else x.clearRect(0,0,W,H);
+  };
+  requestAnimationFrame(loop);
+}
+
+/* ---------- QR-Code ---------- */
+const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/01%20Dezimalheft%20-%20Umgang%20mit%20Dezimalzahlen.html";
+function openQr(){
+  const box=$("#qrBox");
+  try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Dezimalheft")}
+  catch(e){box.innerHTML="<p>Der QR-Code konnte nicht geladen werden. Bitte die Seite neu laden.</p>"}
+  $("#qrUrl").textContent=PAGE_URL;$("#qrOverlay").classList.remove("hidden");$("#qrClose").focus();
+}
+const closeQr=()=>{$("#qrOverlay").classList.add("hidden");$("#qrBtn").focus()};
+$("#qrBtn").onclick=openQr;$("#qrClose").onclick=closeQr;
+$("#qrOverlay").addEventListener("click",e=>{if(e.target.id==="qrOverlay")closeQr()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrOverlay").classList.contains("hidden"))closeQr()});
+
+window._dz=S;
+renderStats();
+const t0=store.get(KEY+"-tab","bas");setTab(LEN[t0]||t0==="bas"?t0:"bas");
+}
+
+</script>
+</body>
+</html>

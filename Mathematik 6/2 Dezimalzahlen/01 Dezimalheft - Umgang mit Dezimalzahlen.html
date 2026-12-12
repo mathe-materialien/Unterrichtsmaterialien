@@ -347,7 +347,7 @@ main{max-width:820px;margin:0 auto;padding:18px 14px 48px}
 
       <div class="actions more" id="more">
         <button class="btn" id="merkBtn">📖 Merkwissen</button>
-        <button class="btn" id="solBtn">👀 Lösung zeigen</button>
+        <button class="btn" id="solBtn">👀 Lösung zeigen (−1 ❤️)</button>
         <button class="btn" id="roundBtn">↺ Neue Runde</button>
       </div>
     </div>
@@ -915,7 +915,9 @@ function openSol(){
     if(s.vis.kind==="round"){const b=el("div","big hint",numSpans(F(t.u,t.d)));const rp=b.querySelector('.dg[data-e="'+t.e+'"]'),dc=b.querySelector('.dg[data-e="'+(t.e-1)+'"]');if(rp)rp.classList.add("rp");if(dc)dc.classList.add("dec");v.appendChild(b);v.appendChild(el("p","leaf","Unterstrichen: Rundungsstelle. Gelb: die Ziffer, die entscheidet."))}
   }
   p.classList.remove("hidden");
-  if(!S.done&&!S.over){S.done=true;S.res[S.idx]="meh";lock();renderBar();note("soft","<p>Schau dir die Lösung in Ruhe an. Diese Aufgabe zählt nicht als richtig, aber du verlierst auch kein Leben.</p>");showNext(S.idx+1>=S.len?"Runde abschließen ▶":"Weiter ▶")}
+  if(!S.done&&!S.over){S.done=true;S.res[S.idx]="meh";lock();loseLife();
+    if(S.lives===0)gameOver("Das Ansehen der Lösung hat dein letztes Leben gekostet.");
+    else{note("bad","<p><strong>Die Lösung hat dich ein Leben gekostet.</strong> Schau sie dir in Ruhe an. Diese Aufgabe zählt nicht als richtig.</p>");showNext(S.idx+1>=S.len?"Runde abschließen ▶":"Weiter ▶")}}
   p.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function closeSol(){const p=$("#solution");p.classList.add("hidden");p.querySelectorAll(".zsfig").forEach(b=>b._ro&&b._ro.disconnect())}

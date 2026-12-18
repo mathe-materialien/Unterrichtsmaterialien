@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rechenheft – Schriftlich rechnen mit Dezimalzahlen</title>
+<meta name="claude:search" content="Rechenheft im Look eines karierten Schulhefts zum schriftlichen Rechnen mit Dezimalzahlen: Plus und Minus mit Komma unter Komma, Mal mit Kommastellen zählen, Geteilt mit Komma setzen und Komma verschieben. Kinder tragen Ziffern in Kästchen ein, prüfen sie und sehen eine Musterlösung Schritt für Schritt. Mit Basiswissen, Fortschrittsbalken, drei Leben pro Runde, Feuerwerk und Serie ohne Fehler.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: freundlich, ermutigend, für Kinder 10–12
+   IDEA: kariertes Rechenheft mit Reitern, wie das Rechenheft für natürliche Zahlen
+   PICTURE: die Rechnung im Kästchengitter, Komma unter Komma
+   COLOUR and TYPE: Heftpapier, Tinte blau, Reiterfarben; Patrick Hand + Lexend
+   LAYOUT: Umschlag, Reiter, Heftseite mit Fortschritt und Leben oben */
+:root{
+  --paper:#fdfcf7; --desk:#e9eef3; --karo:#cfdcec; --text:#25303f; --muted:#5b6677; --ink:#1c3fa0;
+  --red:#cf2f2a; --green:#1d8248; --hl:#fff09a; --focus:#e6eeff;
+  --add:#e0592a; --sub:#2f7fc4; --mul:#8352bf; --div:#16877a; --bas:#a8791a; --amber:#c98a06; --tab:var(--bas);
+  --qr-bg:#ffffff; --qr-fg:#111111;
+  --hand:"Patrick Hand","Comic Sans MS","Segoe Print",cursive;
+  --ui:"Lexend",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cs:clamp(30px,calc((100vw - 76px) / 10),46px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1c2232; --desk:#121620; --karo:#2e3a55; --text:#e7ebf3; --muted:#a4aec3; --ink:#93b6ff;
+    --red:#ff6b64; --green:#55d492; --hl:#5a5120; --focus:#26335a;
+    --add:#ff7a4d; --sub:#5aa9ec; --mul:#ab85e8; --div:#3fc4b0; --bas:#e0ae45; --amber:#f2b84b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1c2232; --desk:#121620; --karo:#2e3a55; --text:#e7ebf3; --muted:#a4aec3; --ink:#93b6ff;
+  --red:#ff6b64; --green:#55d492; --hl:#5a5120; --focus:#26335a;
+  --add:#ff7a4d; --sub:#5aa9ec; --mul:#ab85e8; --div:#3fc4b0; --bas:#e0ae45; --amber:#f2b84b; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--desk);color:var(--text);font-family:var(--ui);font-size:16px;line-height:1.5}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tab);outline-offset:2px}
+.hidden{display:none!important}
+main{max-width:820px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+.cover{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.label{background:var(--paper);border:2px solid var(--text);border-radius:6px;padding:8px 18px 6px;transform:rotate(-1.2deg);box-shadow:3px 3px 0 var(--text)}
+.label h1{font-family:var(--hand);font-weight:400;font-size:44px;line-height:1;margin:0;color:var(--ink)}
+.label p{margin:0;font-size:13px;color:var(--muted)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.brand{display:flex;align-items:flex-start;gap:12px}
+.cover .side{margin-left:auto}
+.qrbtn{flex:none;width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--text);border-radius:7px;background:var(--paper);color:var(--text);box-shadow:2px 2px 0 var(--text);padding:0;transition:transform .06s,box-shadow .06s}
+.qrbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text)}
+.modal.qrmodal{max-width:none;width:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.modal.qrmodal h2{margin:0}
+.qrbox{background:var(--qr-bg);padding:12px;border-radius:10px;border:2px solid var(--karo);line-height:0}
+.qrbox svg{display:block;width:min(calc(100vw - 100px),calc(100vh - 250px),460px);height:auto;min-width:160px}
+.qrurl{font-size:13px;color:var(--muted);margin:0;max-width:min(calc(100vw - 100px),calc(100vh - 250px),460px);overflow-wrap:anywhere;user-select:all}
+.modal.qrmodal .actions{margin:0}
+.levels{display:flex;gap:8px}
+.lvbtn{width:44px;height:44px;border:2px solid var(--text);border-radius:50%;background:var(--paper);font-family:var(--hand);font-size:28px;line-height:1;color:var(--text);box-shadow:2px 2px 0 var(--text);transition:transform .06s,box-shadow .06s}
+.lvbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text)}
+.lvbtn[aria-pressed="true"]{background:var(--div);border-color:var(--text);color:#fff}
+.stat{background:var(--paper);border-radius:999px;padding:4px 12px;font-size:13px;border:1px solid var(--karo)}
+.stat b{font-weight:700;font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px;margin:22px 0 0 10px;position:relative;z-index:1;padding-top:2px}
+.tab{border:none;border-radius:12px 12px 0 0;padding:10px 16px 12px;font-weight:700;font-size:17px;color:#fff;opacity:.55;transform:translateY(6px);transition:transform .15s,opacity .15s;white-space:nowrap;flex:none}
+.tab[data-kind="add"]{background:var(--add)} .tab[data-kind="sub"]{background:var(--sub)} .tab[data-kind="mul"]{background:var(--mul)} .tab[data-kind="div"]{background:var(--div)} .tab[data-kind="bas"]{background:var(--bas)}
+.tab .badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:999px;background:rgba(255,255,255,.3);font-size:13px;text-align:center}
+.tab[aria-selected="true"]{opacity:1;transform:none}
+.tab .sym{font-family:var(--hand);font-size:24px;line-height:0;margin-right:6px;vertical-align:-2px}
+.revinfo{font-size:14px;color:var(--muted);background:var(--paper);padding:2px 8px;border-radius:6px;width:fit-content;margin-top:6px}
+
+.sheet{position:relative;background:var(--paper);border-radius:4px 14px 14px 14px;border-top:6px solid var(--tab);padding:18px 16px 20px;box-shadow:0 2px 0 var(--karo),0 10px 30px rgba(20,30,50,.08);
+  background-image:linear-gradient(var(--karo) 1px,transparent 1px),linear-gradient(90deg,var(--karo) 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px}
+.sheet::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:color-mix(in srgb,var(--red) 45%,transparent);pointer-events:none}
+.inner{position:relative;padding-left:40px}
+.taskline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;background:var(--paper);padding:4px 8px;border-radius:8px;width:fit-content}
+.taskline small{color:var(--muted);font-size:14px}
+.task{font-family:var(--hand);font-size:34px;line-height:1.1;color:var(--text)}
+.lvl{font-size:13px;font-weight:700;color:#fff;background:var(--tab);border-radius:999px;padding:1px 10px}
+.phases{list-style:none;display:flex;gap:6px;padding:0;margin:12px 0 4px;flex-wrap:wrap}
+.phases li{background:var(--paper);border:1.5px solid var(--karo);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--muted)}
+.phases li.now{border-color:var(--tab);color:var(--text);font-weight:700;box-shadow:inset 0 0 0 1px var(--tab)}
+.phases li.done{color:var(--green);border-color:var(--green)}
+
+.gridwrap{position:relative;overflow-x:auto;margin:14px 0 8px;padding:12px 4px 14px}
+.grid{display:grid;grid-template-columns:calc(var(--cs) * .8) repeat(var(--w),var(--cs));width:max-content;margin:0 auto;background:var(--paper);padding:6px 8px;border-radius:6px}
+.cell{width:var(--cs);height:var(--cs);border:1px solid var(--karo);margin:0 -1px -1px 0;display:grid;place-items:center;position:relative;font-family:var(--hand);font-size:calc(var(--cs) * .72);line-height:1;color:var(--text);background:transparent}
+input.cell{padding:0;text-align:center;border-radius:0;color:var(--ink);caret-color:transparent;appearance:none;-webkit-appearance:none}
+input.cell:focus{outline:none;background:var(--focus);box-shadow:inset 0 0 0 2px var(--ink);z-index:2}
+input.cell:disabled{opacity:1;-webkit-text-fill-color:currentColor;cursor:default}
+.cell.small{height:calc(var(--cs) * .56);font-size:calc(var(--cs) * .44);color:var(--ink)}
+.cell.sol{color:var(--ink)}
+.lab{display:grid;place-items:center;font-family:var(--hand);font-size:calc(var(--cs) * .7);line-height:1;color:var(--text);height:var(--cs)}
+.lab.small{height:calc(var(--cs) * .56);font-family:var(--ui);font-size:11px;color:var(--muted)}
+.cell.lb,.lab.lb{border-bottom:3px solid var(--text)}
+.ph{font-family:var(--ui);font-size:11px;font-weight:700;color:var(--muted);height:22px;display:grid;place-items:end center;padding-bottom:2px}
+.wait{background:color-mix(in srgb,var(--karo) 30%,transparent)!important}
+.cell.bad{color:var(--red)!important;-webkit-text-fill-color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)!important;box-shadow:inset 0 0 0 2px var(--red)}
+.cell.ok{color:var(--green)!important;-webkit-text-fill-color:var(--green)}
+.cell.hl{background:var(--hl)!important}
+.cell.new{animation:ink .45s ease}
+@keyframes ink{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
+
+.stamp{position:absolute;right:6%;top:40%;transform:rotate(-14deg);border:4px double var(--red);color:var(--red);font-family:var(--hand);font-size:40px;padding:0 16px;border-radius:10px;background:color-mix(in srgb,var(--paper) 80%,transparent);pointer-events:none;animation:stamp .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes stamp{from{transform:rotate(-14deg) scale(2.2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+
+.note{background:var(--paper);border:2px solid var(--karo);border-radius:12px;padding:12px 14px;margin:8px 0 14px;max-width:62ch}
+.note p{margin:0}
+.note ul{margin:6px 0 0;padding-left:20px}
+.note li{margin:3px 0}
+.note.good{border-color:var(--green)}
+.note.good strong{color:var(--green)}
+.note.bad{border-color:var(--red)}
+.note.bad strong{color:var(--red)}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--text);background:var(--paper);border-radius:10px;padding:9px 14px;font-weight:500;font-size:15px;box-shadow:2px 2px 0 var(--text);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--text)}
+.btn.main{background:var(--tab);border-color:var(--tab);color:#fff;font-weight:700;box-shadow:2px 2px 0 var(--text)}
+.btn:disabled{opacity:.4;cursor:default}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--muted);background:var(--paper);width:fit-content;max-width:100%;padding:4px 8px;border-radius:8px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts select{border:1.5px solid var(--karo);border-radius:8px;background:var(--paper);padding:3px 6px}
+.opts input{width:18px;height:18px;accent-color:var(--tab)}
+
+.solution{margin-top:18px}
+.solution h2{font-family:var(--hand);font-weight:400;font-size:32px;margin:0;color:var(--ink);background:var(--paper);width:fit-content;padding:0 8px;border-radius:6px}
+.soltext{background:var(--paper);border-left:4px solid var(--tab);padding:10px 14px;border-radius:0 10px 10px 0;min-height:64px;max-width:62ch;font-size:16px}
+.solnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.solnav .count{font-size:14px;color:var(--muted);background:var(--paper);padding:2px 8px;border-radius:6px}
+
+.overlay{position:fixed;inset:0;background:rgba(15,20,35,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--paper);border:2px solid var(--text);border-radius:14px;box-shadow:5px 5px 0 var(--text);padding:20px;max-width:420px;width:100%}
+.modal h2{font-family:var(--hand);font-weight:400;font-size:32px;margin:0 0 8px;color:var(--ink)}
+.modal .f{display:flex;align-items:center;gap:10px;margin:8px 0}
+.modal .f span{width:34px;font-family:var(--hand);font-size:28px;text-align:center}
+.modal input{flex:1;border:2px solid var(--karo);border-radius:8px;padding:8px 10px;font-family:var(--hand);font-size:24px;background:var(--paper);min-width:0}
+.modal .err{color:var(--red);min-height:22px;font-size:14px;margin:6px 0}
+.modal .actions{justify-content:flex-end;margin-top:8px}
+
+
+*{min-width:0}
+body{overflow-x:clip}
+.cell.cm::after,.mini .cm::after{content:",";position:absolute;right:-.14em;bottom:-.02em;font-family:var(--hand);font-size:1em;line-height:1;color:var(--text);z-index:3;pointer-events:none}
+.iw{position:relative;width:var(--cs);height:var(--cs);margin:0 -1px -1px 0}
+.iw.small{height:calc(var(--cs) * .56)}
+.iw>input.cell{width:100%;height:100%;margin:0}
+.iw.cmu::after,.cell.cmsol::after{content:",";position:absolute;right:-.14em;bottom:-.02em;font-family:var(--hand);font-size:calc(var(--cs) * .72);line-height:1;color:var(--ink);z-index:3;pointer-events:none}
+.cslot{position:absolute;right:-11px;bottom:-6px;width:22px;height:60%;padding:0;border:none;background:transparent;z-index:4;cursor:pointer;border-radius:6px}
+.cslot::after{content:"";position:absolute;left:50%;bottom:6px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 35%,var(--karo))}
+.cslot:hover{background:color-mix(in srgb,var(--focus) 70%,transparent)}
+.cslot:hover::after{background:var(--ink)}
+.iw.cmu>.cslot::after{display:none}
+.lvcap{flex-basis:100%;text-align:right;font-size:13px;color:var(--muted)}
+.levels{flex-wrap:wrap;justify-content:flex-end}
+.finalrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);border-radius:10px;padding:8px 12px;width:fit-content;max-width:100%;margin:4px 0 10px}
+.finalrow .ft{font-size:15px;color:var(--muted)}
+.finalrow .task2{font-family:var(--hand);font-size:30px;line-height:1}
+.fin{width:7em;height:1.5em;font-family:var(--hand);font-size:30px;line-height:1;text-align:center;color:var(--ink);-webkit-text-fill-color:var(--ink);background:var(--paper);border:2px solid var(--karo);border-radius:8px;padding:0;caret-color:var(--ink)}
+.fin.short{width:4.2em}
+.fin:focus{outline:none;border-color:var(--ink);background:var(--focus)}
+.fin:disabled{opacity:1}
+.fin.ok{border-color:var(--green);color:var(--green);-webkit-text-fill-color:var(--green)}
+.fin.bad{border-color:var(--red);color:var(--red);-webkit-text-fill-color:var(--red);background:color-mix(in srgb,var(--red) 11%,transparent)}
+/* Fortschritt und Leben */
+.gamebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--paper);border:2px solid var(--karo);border-radius:14px;padding:8px 12px;margin-bottom:12px}
+.progwrap{flex:1 1 220px;display:flex;flex-direction:column;gap:4px}
+.progtxt{font-size:13px;color:var(--muted)}
+.progtxt b{color:var(--text)}
+.prog{position:relative;display:flex;gap:4px;padding-right:30px}
+.prog i{flex:1;height:14px;border-radius:999px;background:color-mix(in srgb,var(--karo) 70%,transparent);transition:background .3s}
+.prog i.now{box-shadow:0 0 0 2px var(--tab);background:color-mix(in srgb,var(--tab) 18%,var(--paper))}
+.prog i.good{background:var(--green)} .prog i.meh{background:var(--amber)} .prog i.bad{background:var(--red)}
+.prog .goal{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:20px;line-height:1}
+.hearts{display:flex;gap:4px;font-size:26px;line-height:1}
+.heart{display:inline-block}
+.heart.lost{filter:grayscale(1);opacity:.35}
+.heart.break{animation:hb .6s ease}
+@keyframes hb{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-12deg)}60%{transform:scale(.7) rotate(10deg)}100%{transform:scale(1)}}
+.gamebar.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.win{text-align:center;background:var(--paper);border:3px solid var(--tab);border-radius:16px;padding:18px;margin:16px 0}
+.win h2{font-family:var(--hand);font-weight:400;font-size:42px;margin:0;color:var(--ink);line-height:1.1}
+.win .stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.win .stars .off{filter:grayscale(1);opacity:.3}
+.win p{margin:4px 0}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:30}
+.shiftrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);border:2px dashed var(--tab);border-radius:12px;padding:10px 12px;margin:12px 0 4px;width:fit-content;max-width:100%}
+.shiftrow .shtitle{flex-basis:100%;font-weight:700;color:var(--text);font-size:15px}
+.shiftrow .task2{font-family:var(--hand);font-size:30px;line-height:1}
+/* Basiswissen */
+.wissen{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:760px){.wissen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mk{--mkh:var(--bas);background:var(--paper);border:3px solid var(--mkh);border-radius:10px;padding:14px 16px 16px;display:flex;flex-direction:column}
+.mk-add{--mkh:var(--add)} .mk-sub{--mkh:var(--sub)} .mk-mul{--mkh:var(--mul)} .mk-div{--mkh:var(--div)}
+.mk h2{display:flex;align-items:center;gap:12px;margin:0 0 8px;font-size:20px;line-height:1.2;color:var(--mkh);font-weight:700}
+.mk h2 .ar{flex:none;width:34px;height:34px;border-radius:6px;background:color-mix(in srgb,var(--mkh) 25%,var(--paper));display:grid;place-items:center;transform:rotate(-4deg);font-family:var(--hand);font-size:28px;line-height:1}
+.mk p{margin:6px 0;font-size:16px;line-height:1.5}
+.mk ol,.mk ul{margin:6px 0;padding-left:22px;font-size:16px}
+.mk li{margin:3px 0}
+.mk .r{color:var(--red);font-weight:700}
+.mk .go{margin-top:auto;align-self:flex-start}
+.mk>*:nth-last-child(2){margin-bottom:14px}
+.mini{display:grid;width:max-content;max-width:100%;overflow-x:auto;margin:6px 0;background:var(--paper)}
+.mini span{width:28px;height:30px;display:grid;place-items:center;font-family:var(--hand);font-size:23px;line-height:1;border:1px solid var(--karo);margin:0 -1px -1px 0;position:relative}
+.mini span.l{border-color:transparent}
+.mini span.lb{border-bottom:3px solid var(--text)}
+.mini span.f{color:var(--muted);font-style:italic}
+.mini span.r{color:var(--red)}
+.mini span.k{color:var(--ink)}
+@media (max-width:560px){.tab .lg{display:none}.tabs{margin-left:2px;gap:4px}.tabs .tab{padding:8px 8px 10px;font-size:14px}.tabs .tab .sym{margin-right:3px;font-size:21px}}
+.note:empty{display:none}
+.note.hint{border-color:var(--tab);border-style:dashed}
+.wtitle{background:var(--paper);width:fit-content;padding:2px 8px;border-radius:6px;margin:0 0 12px;color:var(--muted);font-size:15px}
+
+@media (max-width:560px){
+  .inner{padding-left:22px}
+  .sheet{padding-left:10px;padding-right:10px}
+  .sheet::before{left:22px}
+  .task{font-size:28px}
+  .label h1{font-size:36px}
+  .tab{padding:8px 11px 10px;font-size:15px}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+
+<main>
+  <header class="cover">
+    <div class="brand">
+    <button class="qrbtn" id="qrBtn" title="QR-Code zu dieser Seite zeigen" aria-label="QR-Code zu dieser Seite zeigen">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>
+    </button>
+    <div class="label"><h1>Rechenheft</h1><p>Schriftlich rechnen mit Dezimalzahlen</p></div>
+    </div>
+    <div class="side">
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Rechenart">
+    <button class="tab" role="tab" data-kind="bas" aria-label="Basiswissen">📘<span class="lg"> Basiswissen</span></button>
+    <button class="tab" role="tab" data-kind="add"><span class="sym">+</span>Plus</button>
+    <button class="tab" role="tab" data-kind="sub"><span class="sym">−</span>Minus</button>
+    <button class="tab" role="tab" data-kind="mul"><span class="sym">·</span>Mal</button>
+    <button class="tab" role="tab" data-kind="div"><span class="sym">:</span>Geteilt</button>
+  </nav>
+
+  <section class="sheet">
+    <div class="inner">
+      <div id="wissen" class="hidden">
+        <p class="wtitle">Das Wichtigste auf einen Blick. Mit „Üben ▶“ kommst du direkt zu den Aufgaben.</p>
+        <div class="wissen">
+          <article class="mk mk-add">
+            <h2><span class="ar" aria-hidden="true">+</span>Schriftlich addieren</h2>
+            <ol><li>Schreibe die Zahlen so untereinander, dass <strong>Komma unter Komma</strong> steht.</li><li>Leere Stellen hinter dem Komma kannst du mit <strong>Nullen</strong> auffüllen.</li><li>Rechne wie bei natürlichen Zahlen von rechts nach links.</li><li>Setze im Ergebnis das Komma <strong>unter die anderen Kommas</strong>.</li></ol>
+            <div class="mini" data-mini='[["","·12&apos;63"],["+","··4&apos;5·"],["+","·95&apos;2·"],["Ü","111··",1],["","112&apos;33"]]'></div>
+            <button class="btn go" type="button" data-go="add">Üben ▶</button>
+          </article>
+          <article class="mk mk-sub">
+            <h2><span class="ar" aria-hidden="true">−</span>Schriftlich subtrahieren</h2>
+            <ol><li>Schreibe <strong>Komma unter Komma</strong>, die größere Zahl oben.</li><li>Leere Stellen hinter dem Komma kannst du mit <strong>Nullen</strong> auffüllen. Das hilft beim Ergänzen!</li><li>Ergänze von rechts nach links, wie bei natürlichen Zahlen.</li><li>Setze im Ergebnis das Komma <strong>unter die anderen Kommas</strong>.</li></ol>
+            <div class="mini" data-mini='[["","25&apos;40"],["−","·7&apos;85"],["Ü","111·",1],["","17&apos;55"]]'></div>
+            <button class="btn go" type="button" data-go="sub">Üben ▶</button>
+          </article>
+          <article class="mk mk-mul">
+            <h2><span class="ar" aria-hidden="true">·</span>Schriftlich multiplizieren</h2>
+            <ol><li>Rechne zuerst so, als gäbe es <strong>kein Komma</strong>.</li><li>Zähle die Stellen nach dem Komma in <strong>beiden</strong> Faktoren zusammen.</li><li>So viele Stellen nach dem Komma hat das Ergebnis.</li></ol>
+            <p>Beispiel: 3,<span class="r">2</span> · 1,<span class="r">4</span>. Ohne Komma: 32 · 14 = 448. Das sind 1 + 1 = 2 Stellen nach dem Komma, also <strong>4,48</strong>.</p>
+            <p>Überschlag zur Kontrolle: 3 · 1 = 3. Das Ergebnis 4,48 passt dazu, 44,8 nicht.</p>
+            <button class="btn go" type="button" data-go="mul">Üben ▶</button>
+          </article>
+          <article class="mk mk-div">
+            <h2><span class="ar" aria-hidden="true">:</span>Schriftlich dividieren</h2>
+            <p><strong>Durch eine natürliche Zahl:</strong> Rechne wie gewohnt. Wenn du beim Herunterholen das Komma <strong>überschreitest</strong>, setzt du im Ergebnis das Komma. Geht es noch nicht auf, hängst du <strong>Nullen</strong> an.</p>
+            <div class="mini" data-mini='[["","7&apos;50:2=3&apos;75"],["−","6",2],["","15"],["−","14",2],["","·10"],["−","·10",2],["","··0"]]'></div>
+            <p><strong>Durch eine Dezimalzahl:</strong> Verschiebe bei beiden Zahlen das Komma gleich weit nach rechts, bis der Divisor eine natürliche Zahl ist: 0,582 : 0,03 = 58,2 : 3 = 19,4.</p>
+            <button class="btn go" type="button" data-go="div">Üben ▶</button>
+          </article>
+        </div>
+      </div>
+
+      <div id="play">
+        <div class="gamebar" id="gamebar">
+          <div class="progwrap"><div class="progtxt" id="progTxt"></div><div class="prog" id="prog" aria-hidden="true"></div></div>
+          <div class="hearts" id="hearts"></div>
+        </div>
+        <div id="taskArea">
+          <div class="taskline"><small>Aufgabe</small><span class="task" id="taskText"></span></div>
+          <div class="shiftrow hidden" id="shiftRow"></div>
+          <div class="gridwrap" id="mainWrap"><div class="grid" id="grid"></div><div class="stamp hidden" id="stamp"></div></div>
+          <div class="finalrow hidden" id="finalRow"></div>
+        </div>
+        <div id="winBox"></div>
+        <div class="note hint hidden" id="hintBox"></div>
+        <div class="note" id="note" aria-live="polite"></div>
+        <div class="actions" id="mainActions">
+          <button class="btn main" id="checkBtn">Prüfen</button>
+          <button class="btn main hidden" id="nextBtn">Weiter ▶</button>
+          <button class="btn" id="helpBtn" aria-expanded="false" aria-controls="hintBox">💡 Hilfe</button>
+          <button class="btn" id="solBtn">👀 Musterlösung</button>
+          <button class="btn" id="resetBtn">↺ Nochmal von vorn</button>
+          <button class="btn" id="roundBtn">🔄 Neue Runde</button>
+        </div>
+        <div class="opts" id="opts">
+          <label><input type="checkbox" id="helpChk"> Stellenwerte anzeigen (H, Z, E, z, h, t)</label>
+        </div>
+
+        <div class="solution hidden" id="solution">
+          <h2>Musterlösung</h2>
+          <div class="gridwrap"><div class="grid" id="solGrid"></div></div>
+          <div class="finalrow hidden" id="solFinal"></div>
+          <div class="soltext" id="solText" aria-live="polite"></div>
+          <div class="solnav">
+            <button class="btn" id="solPrev">◀ Zurück</button>
+            <button class="btn main" id="solNext">Weiter ▶</button>
+            <span class="count" id="solCount"></span>
+            <button class="btn" id="solClose">Schließen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ownTitle">
+    <h2 id="ownTitle">Eigene Aufgabe</h2>
+    <div id="ownFields"></div>
+    <div class="err" id="ownErr"></div>
+    <div class="actions"><button class="btn" id="ownCancel">Abbrechen</button><button class="btn main" id="ownOk">Rechnen</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="qrOverlay">
+  <div class="modal qrmodal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <h2 id="qrTitle">Rechenheft öffnen</h2>
+    <div class="qrbox" id="qrBox"></div>
+    <p class="qrurl" id="qrUrl"></p>
+    <div class="actions" style="justify-content:center"><button class="btn main" id="qrClose">Schließen</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+/*LOGIC-START*/
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const SC=1e6,P10=k=>Math.pow(10,k);
+function U(s){s=String(s).trim().replace(".",",");const [a,b=""]=s.split(",");return +a*SC+ +(b.padEnd(6,"0").slice(0,6))}
+function nd(u){let d=0;while(d<6&&u%P10(6-d)!==0)d++;return d}
+function F(u,d){if(d==null)d=nd(u);const i=Math.floor(u/SC),f=String(u%SC).padStart(6,"0").slice(0,d);return d?i+","+f:String(i)}
+const parts=s=>{const [i,f=""]=String(s).split(",");return{i,f}};
+const fmtI=n=>Number(n).toLocaleString("de-DE");
+const NM={4:"Zehntausender",3:"Tausender",2:"Hunderter",1:"Zehner",0:"Einer","-1":"Zehntel","-2":"Hundertstel","-3":"Tausendstel","-4":"Zehntausendstel"};
+const DAT={4:"Zehntausendern",3:"Tausendern",2:"Hundertern",1:"Zehnern",0:"Einern","-1":"Zehnteln","-2":"Hundertsteln","-3":"Tausendsteln"};
+const PSH={4:"ZT",3:"T",2:"H",1:"Z",0:"E","-1":"z","-2":"h","-3":"t","-4":"zt"};
+const SYM={add:"+",sub:"−",mul:"·",div:":"};
+
+/* ---------- Grundgerüst einer Aufgabe ---------- */
+function T(kind,nums,W){return{kind,nums,W,rows:[],cells:{},hint:"",seq:[],steps:[],place:()=>null}}
+function addRow(t,o){
+  const r={idx:t.rows.length,name:o.name||"",label:o.label||"",small:!!o.small,lb:!!o.lb,cells:[]};
+  for(let c=0;c<t.W;c++){const id=r.idx+"_"+c,cell={id,r:r.idx,c,type:"blank",lb:!!o.lb};r.cells.push(cell);t.cells[id]=cell}
+  t.rows.push(r);return r;
+}
+function given(t,r,c,ch,o){const x=t.rows[r].cells[c];x.type="given";x.ch=String(ch);if(o&&o.fill)x.fill=true;if(o&&o.cm)x.cm=true;return x}
+/* Reihenfolge der Aufrufe = Schreibreihenfolge; nur Kästchen mit Inhalt kommen in die Sprungfolge */
+function inp(t,r,c,exp,_,alt){const x=t.rows[r].cells[c];x.type="in";x.exp=String(exp);x.alt=alt||[String(exp)];if(x.exp!=="")t.seq.push(x.id);return x}
+/* freiwillige Null zum Auffüllen: darf stehen oder fehlen, nicht in der Sprungfolge */
+function opt0(t,r,c){const x=t.rows[r].cells[c];x.type="in";x.exp="0";x.alt=["0",""];x.opt=true;return x}
+function stepper(t){const vals={},steps=t.steps;return{
+  show(ids){ids.forEach(id=>{const x=t.cells[id];if(x&&x.exp)vals[id]=x.exp})},
+  comma(id){vals[id+"#cm"]=true},
+  push(text,hl,fresh){steps.push({text,hl:hl||[],fresh:fresh||[],vals:Object.assign({},vals)})}}}
+const cid=(r,c)=>r+"_"+c;
+function rightMap(n,end){const s=String(n),m={};for(let i=0;i<s.length;i++)m[end-(s.length-1-i)]=s[i];return m}
+/* Ziffer einer Zahl (parts) an Stelle e; aufgefüllte Nullen hinter dem Komma bis decMax */
+function dg(p,e,decMax){if(e>=0){const i=p.i.length-1-e;return i>=0?+p.i[i]:null}const j=-e-1;return j<p.f.length?+p.f[j]:(j<decMax?0:null)}
+function charAt(p,e){if(e>=0){const i=p.i.length-1-e;return i>=0?p.i[i]:null}const j=-e-1;return j<p.f.length?p.f[j]:null}
+function trailZeroOk(p,e){/* Null ganz hinten nach dem Komma darf fehlen */if(e>=0)return false;const j=-e-1;return /^0+$/.test(p.f.slice(j))}
+
+/* ---------- Plus und Minus: Komma unter Komma ---------- */
+function frame(kind,strs,resU){
+  const ps=strs.map(parts),decMax=Math.max(...ps.map(p=>p.f.length));
+  const resS=F(resU,decMax),rp=parts(resS);
+  const intW=Math.max(rp.i.length,...ps.map(p=>p.i.length)),K=intW,W=intW+decMax;
+  const t=T(kind,strs,W);const col=e=>K-1-e;
+  t.place=c=>K-1-c;t.K=K;t.col=col;t.decMax=decMax;
+  return{t,ps,decMax,resS,rp,intW,K,W,col};
+}
+function opRows(f,labels){
+  const {t,ps,decMax,K}=f;
+  return ps.map((p,i)=>{const r=addRow(t,{name:"Die "+(i+1)+". Zahl",label:labels[i]}).idx;
+    for(let j=0;j<p.i.length;j++)given(t,r,K-p.i.length+j,p.i[j],{cm:j===p.i.length-1&&p.f.length>0});
+    for(let j=0;j<decMax;j++){if(j<p.f.length)given(t,r,K+j,p.f[j]);else opt0(t,r,K+j)}
+    return r});
+}
+function resultInputs(f,rr,rc,car){
+  const {t,decMax,rp,intW,K,col}=f;const allZero=/^0*$/.test(rp.f);
+  for(let e=-decMax;e<=intW-1;e++){
+    const ch=charAt(rp,e);
+    inp(t,rr,col(e),ch!=null?ch:"",1,ch!=null?(trailZeroOk(rp,e)?[ch,""]:[ch]):["","0"]);
+    if(e+1<=intW-1)inp(t,rc,col(e+1),car[e+1]||"",1,car[e+1]?[String(car[e+1])]:["","0"]);
+    if(e===0){const x=t.rows[rr].cells[col(0)];x.cmExp=true;if(allZero)x.cmOpt=true}
+  }
+}
+const START_KOMMA="Schreibe die Zahlen so untereinander, dass Komma unter Komma steht. Dann steht auch Einer unter Einer, Zehntel unter Zehntel und so weiter. Leere Stellen hinter dem Komma kannst du mit Nullen auffüllen, du kannst sie aber auch leer lassen.";
+const KOMMA_TX="Jetzt bist du beim Komma angekommen. Setze im Ergebnis das Komma genau unter die anderen Kommas: Tippe auf den kleinen Strich hinter dem Einer-Kästchen.";
+function optIds(t){return Object.values(t.cells).filter(x=>x.opt).map(x=>x.id)}
+function makeAdd(strs){
+  const us=strs.map(U),sumU=us.reduce((a,b)=>a+b,0),f=frame("add",strs,sumU),{t,ps,decMax,resS,rp,K,col}=f,st=stepper(t);
+  t.text=strs.join(" + ");
+  t.hint="Komma unter Komma! Rechne von rechts nach links. Überträge schreibst du klein in die Ü-Zeile. Für das Komma im Ergebnis tippst du auf den kleinen Strich hinter dem Einer-Kästchen.";
+  opRows(f,strs.map((_,i)=>i?"+":""));
+  const rc=addRow(t,{name:"Die Überträge",label:"Ü",small:true,lb:true}).idx,rr=addRow(t,{name:"Das Ergebnis"}).idx;
+  const top=rp.i.length-1,car={},texts=[];let carry=0;
+  for(let e=-decMax;e<=top;e++){
+    const ds=ps.map(p=>dg(p,e,decMax)).filter(x=>x!=null),s=ds.reduce((a,b)=>a+b,0)+carry,k=Math.floor(s/10),last=e===top;
+    const pr=ds.map(String);if(carry)pr.push(carry+" (Übertrag)");
+    let tx=NM[e]+": "+(pr.length>1?pr.join(" + ")+" = "+s+". ":"Hier steht nur "+pr[0]+". ");
+    if(last)tx+="Schreibe "+s+" ins Ergebnis.";else{tx+="Schreibe "+(s%10)+" ins Ergebnis"+(k?", den Übertrag "+k+" schreibst du bei den "+DAT[e+1]+" in die Ü-Zeile.":".");if(k)car[e+1]=k}
+    texts.push({e,tx,k:!last&&k>0});carry=last?0:k;
+  }
+  resultInputs(f,rr,rc,car);
+  {const o=optIds(t);st.show(o);st.push(START_KOMMA,o,o);}
+  texts.forEach(o=>{const ids=[cid(rr,col(o.e))];if(o.k)ids.push(cid(rc,col(o.e+1)));
+    st.show(ids);st.push(o.tx,t.rows.map(r=>cid(r.idx,col(o.e))),ids);
+    if(o.e===-1){const k=cid(rr,col(0));st.comma(k);st.push(KOMMA_TX,t.rows.map(r=>cid(r.idx,col(0))),[k])}});
+  st.push("Fertig! "+t.text+" = "+resS+".",t.rows[rr].cells.map(x=>x.id));
+  t.result=resS;return t;
+}
+function makeSub(strs){
+  const [a,b]=strs,f=frame("sub",strs,U(a)-U(b)),{t,ps,decMax,resS,rp,K,col}=f,st=stepper(t);
+  t.text=a+" − "+b;
+  t.hint="Komma unter Komma! Rechne von rechts nach links durch Ergänzen. Überträge schreibst du klein in die Ü-Zeile. Für das Komma im Ergebnis tippst du auf den kleinen Strich hinter dem Einer-Kästchen.";
+  opRows(f,["","−"]);
+  const rc=addRow(t,{name:"Die Überträge",label:"Ü",small:true,lb:true}).idx,rr=addRow(t,{name:"Das Ergebnis"}).idx;
+  const top=ps[0].i.length-1,car={},texts=[];let carry=0;
+  for(let e=-decMax;e<=top;e++){
+    const m=dg(ps[0],e,decMax),bd=dg(ps[1],e,decMax),s=(bd||0)+carry;let r,k;
+    if(m>=s){r=m-s;k=0}else{r=m+10-s;k=1}
+    let tx=NM[e]+": ";
+    if(bd==null&&!carry)tx+="Unten steht nichts mehr. Die "+m+" bleibt einfach stehen.";
+    else{
+      if(carry)tx+=(bd||0)+" + 1 (Übertrag) = "+s+". ";
+      if(k)tx+="Von "+s+" bis "+m+" geht nicht, also ergänze von "+s+" bis "+(m+10)+": "+r+". Den Übertrag 1 schreibst du bei den "+DAT[e+1]+" in die Ü-Zeile.";
+      else tx+="Ergänze von "+s+" bis "+m+": "+r+".";
+    }
+    const w=charAt(rp,e)!=null;
+    if(!w)tx+=" Vorne schreibt man keine Null.";
+    if(k)car[e+1]=1;
+    texts.push({e,tx,k:!!k,w});carry=k;
+  }
+  resultInputs(f,rr,rc,car);
+  {const o=optIds(t);st.show(o);st.push(START_KOMMA+" Die größere Zahl steht oben.",o,o);}
+  texts.forEach(o=>{const ids=[];if(o.w)ids.push(cid(rr,col(o.e)));if(o.k)ids.push(cid(rc,col(o.e+1)));
+    st.show(ids);st.push(o.tx,t.rows.map(r=>cid(r.idx,col(o.e))),ids);
+    if(o.e===-1){const k=cid(rr,col(0));st.comma(k);st.push(KOMMA_TX,t.rows.map(r=>cid(r.idx,col(0))),[k])}});
+  st.push("Fertig! "+t.text+" = "+resS+". Probe: "+resS+" + "+b+" = "+a+".",t.rows[rr].cells.map(x=>x.id));
+  t.result=resS;return t;
+}
+
+/* ---------- Mal: erst ohne Komma, dann Kommastellen zählen ---------- */
+function makeMul(strs){
+  const [aS,bS]=strs,ap=parts(aS),bp=parts(bS),adig=ap.i+ap.f,bdig=bp.i+bp.f,La=adig.length,Lbc=bdig.length;
+  const s0=bdig.search(/[1-9]/),bsig=bdig.slice(s0),Lb=bsig.length,A=+adig,B=+bsig,W=La+1+Lbc,prod=A*B;
+  const decA=ap.f.length,decB=bp.f.length,decT=decA+decB;
+  const t=T("mul",strs,W),st=stepper(t);
+  t.text=aS+" · "+bS;
+  const top=addRow(t,{name:"Aufgabe",lb:true}).idx;
+  for(let i=0;i<La;i++)given(t,top,i,adig[i],{cm:decA>0&&i===ap.i.length-1});
+  given(t,top,La,"·");
+  for(let i=0;i<Lbc;i++)given(t,top,La+1+i,bdig[i],{cm:decB>0&&i===bp.i.length-1});
+  const as=String(A);
+  function partial(i,r){
+    const bd=+bsig[i],end=La+1+s0+i,p=A*bd,m=rightMap(p,end);
+    for(let c=end;c>=0;c--)inp(t,r,c,m[c]!=null?m[c]:"",0,m[c]!=null?[m[c]]:[""]);
+    let carry=0;
+    for(let j=0;j<La;j++){
+      const da=+as[La-1-j],x=da*bd+carry,last=j===La-1;
+      let tx=(j===0?(Lb>1?"Rechne "+fmtI(A)+" · "+bd+". Die Zeile endet unter der "+bd+". ":"")+"Beginne ganz rechts. ":"")+da+" · "+bd+" = "+(da*bd);
+      if(carry)tx+=", plus Übertrag "+carry+" = "+x;
+      const ids=[];
+      if(last){tx+=". Schreibe "+x+".";String(x).split("").forEach((_,q)=>ids.push(cid(r,end-j-q)))}
+      else{tx+=". Schreibe "+(x%10)+(x>=10?", merke "+Math.floor(x/10)+".":".");ids.push(cid(r,end-j))}
+      st.show(ids);st.push(tx,[cid(top,La-1-j),cid(top,La+1+s0+i)].concat(ids),ids);
+      carry=Math.floor(x/10);
+    }
+    return p;
+  }
+  st.push("Rechne zuerst so, als gäbe es kein Komma: "+fmtI(A)+" · "+B+". Das Komma setzt du erst am Ende.",[],[]);
+  let rr;
+  if(Lb===1){
+    t.hint="Rechne zuerst ohne Komma. Die Überträge merkst du dir im Kopf. Zum Schluss zählst du die Stellen nach dem Komma in beiden Faktoren zusammen und setzt das Komma im Ergebnis: Tippe auf den kleinen Strich an der richtigen Stelle.";
+    rr=addRow(t,{name:"Das Ergebnis"}).idx;partial(0,rr);
+  }else{
+    t.hint="Rechne zuerst ohne Komma: erst mit der vorderen, dann mit der hinteren Ziffer, dann beide Zeilen addieren. Zum Schluss zählst du die Stellen nach dem Komma in beiden Faktoren zusammen und setzt das Komma im Ergebnis: Tippe auf den kleinen Strich an der richtigen Stelle.";
+    const p0r=addRow(t,{name:"Die 1. Zeile"}).idx,p1r=addRow(t,{name:"Die 2. Zeile"}).idx;
+    const rc=addRow(t,{name:"Die Überträge",label:"Ü",small:true,lb:true}).idx;rr=addRow(t,{name:"Das Ergebnis"}).idx;
+    const e0=La+1+s0,p0=partial(0,p0r),p1=partial(1,p1r);
+    const m0=rightMap(p0,e0),m1=rightMap(p1,e0+1),res=rightMap(prod,W-1),car={};
+    let carry=0;const adds=[],c0=W-String(prod).length;
+    for(let c=W-1;c>=c0;c--){
+      const ds=[m0[c],m1[c]].filter(x=>x!=null).map(Number),s=ds.reduce((x,y)=>x+y,0)+carry,k=Math.floor(s/10);
+      const pr=ds.map(String);if(carry)pr.push(carry+" (Übertrag)");
+      let tx=(pr.length>1?pr.join(" + ")+" = "+s:"Hier steht nur "+(pr[0]||"0"))+". ";
+      tx+="Schreibe "+(s%10)+(k?", den Übertrag "+k+" schreibst du in die Ü-Zeile.":".");
+      if(k)car[c-1]=String(k);adds.push({c,tx,k:!!k});carry=k;
+    }
+    for(let c=W-1;c>=0;c--){
+      inp(t,rr,c,res[c]!=null?res[c]:"",1,res[c]!=null?[res[c]]:["","0"]);
+      if(c-1>=0)inp(t,rc,c-1,car[c-1]||"",1,car[c-1]?[car[c-1]]:["","0"]);
+    }
+    adds.forEach(o=>{const ids=[cid(rr,o.c)];if(o.k)ids.push(cid(rc,o.c-1));
+      st.show(ids);st.push("Addieren: "+o.tx,[cid(p0r,o.c),cid(p1r,o.c),cid(rc,o.c),cid(rr,o.c)],ids)});
+  }
+  const prodU=prod*P10(6-decT),full=F(prodU,decT);
+  const ps=String(prod),Ec=W-1-decT,R=t.rows[rr];
+  /* fehlen Ziffern, kommen vorne Nullen dazu, damit das Komma Platz hat */
+  const zeroIds=[];
+  for(let c=Ec;c<=W-1-ps.length;c++){const x=R.cells[c];x.type="in";x.exp="0";x.alt=["0"];if(!t.seq.includes(x.id))t.seq.push(x.id);zeroIds.push(x.id)}
+  R.cells[Ec].cmExp=true;
+  let tx="Jetzt kommt das Komma. "+aS+" hat "+decA+" "+(decA===1?"Stelle":"Stellen")+" nach dem Komma, "+bS+" hat "+decB+". Zusammen sind das "+decT+". Zähle im Ergebnis von rechts "+decT+" "+(decT===1?"Stelle":"Stellen")+" ab und setze das Komma: Tippe auf den kleinen Strich davor. Ergebnis: "+full+".";
+  if(zeroIds.length)tx+=" Weil "+ps+" zu wenige Ziffern hat, schreibst du vorne Nullen dazu.";
+  if(/0$/.test(full))tx+=" Das ist dasselbe wie "+F(prodU)+".";
+  st.show(zeroIds);st.comma(R.cells[Ec].id);
+  st.push(tx,R.cells.map(x=>x.id),zeroIds.concat([R.cells[Ec].id]));
+  st.push("Fertig! "+t.text+" = "+F(prodU)+".",[],[]);
+  t.result=F(prodU);return t;
+}
+
+/* ---------- Geteilt: Komma setzen beim Überschreiten ---------- */
+function makeDiv(strs){
+  const [D0,d0]=strs,k=parts(d0).f.length;
+  const DU=U(D0)*P10(k),dn=Math.round(U(d0)*P10(k)/SC),Dn=F(DU);
+  const QU=DU/dn,Dp=parts(Dn),intLen=Dp.i.length,decQ=nd(QU),fracLen=Math.max(Dp.f.length,decQ);
+  const Ds=Dp.i+Dp.f.padEnd(fracLen,"0"),fillFrom=intLen+Dp.f.length,Ld=Ds.length,dd=String(dn),Ldd=dd.length;
+  const qStr=F(QU,fracLen),qp=parts(qStr),lenInt=qp.i.length,qDig=qp.i+qp.f;
+  const W=Ld+1+Ldd+1+qDig.length,qc0=Ld+Ldd+2,t=T("div",strs,W),st=stepper(t);
+  t.text=D0+" : "+d0;t.dn=Dn+" : "+dd;
+  if(k)t.shift={k,Dn,dn:dd,D0,d0};
+  const qcol=e=>qc0+e-(intLen-lenInt),qE=qc0+lenInt-1;
+  t.place=c=>c<Ld?intLen-1-c:(c>=qc0?lenInt-1-(c-qc0):null);
+  t.hint="Rechne wie gewohnt von links nach rechts: Ergebnisziffer, malnehmen, abziehen, herunterholen. Wenn du beim Herunterholen das Komma überschreitest, setzt du im Ergebnis das Komma: Tippe auf den kleinen Strich hinter der letzten Ergebnisziffer. Geht es noch nicht auf, hängst du Nullen an. Die kannst du in die leeren Kästchen schreiben oder dir einfach denken.";
+  const top=addRow(t,{name:"Das Ergebnis"}).idx;
+  for(let i=0;i<Ld;i++){if(i>=fillFrom){const x=opt0(t,top,i);if(i===intLen-1&&fracLen>0)x.cm=true}else given(t,top,i,Ds[i],{cm:i===intLen-1&&fracLen>0})}
+  given(t,top,Ld,":");for(let i=0;i<Ldd;i++)given(t,top,Ld+1+i,dd[i]);given(t,top,Ld+1+Ldd,"=");
+  if(k)st.push("Der Divisor "+d0+" ist keine natürliche Zahl. Verschiebe bei beiden Zahlen das Komma um "+k+" "+(k===1?"Stelle":"Stellen")+" nach rechts: "+D0+" : "+d0+" = "+Dn+" : "+dd+". Damit rechnest du weiter.",[],[]);
+  if(fracLen>Dp.f.length){const o=optIds(t);st.show(o);st.push("Damit die Aufgabe aufgeht, hängst du hinten Nullen an: "+Dn+" = "+F(DU,fracLen)+". Das ändert den Wert nicht. Du kannst sie hinschreiben oder dir denken.",o,o)}
+  let k0=1;while(+Ds.slice(0,k0)<dn)k0++;
+  let cur=+Ds.slice(0,k0),curLen=k0,curIds=[];for(let i=0;i<k0;i++)curIds.push(cid(top,i));
+  let commaDone=false;
+  if(k0-1>=intLen){
+    const ids=[];const z=inp(t,top,qc0,"0",0);z.cmExp=true;z.cmPrev=false;ids.push(z.id);st.comma(z.id);commaDone=true;
+    for(let e=intLen;e<k0-1;e++)ids.push(inp(t,top,qcol(e),"0",0).id);
+    st.show(ids);
+    st.push("Vor dem Komma passt "+dn+" gar nicht hinein: Schreibe 0 und gleich das Komma ins Ergebnis"+(k0-1>intLen?", und für jede weitere Stelle, in die "+dn+" nicht passt, eine 0":"")+". Dann rechnest du mit "+cur+" weiter.",curIds.concat(ids),ids);
+  }else st.push(k0>1?"Die "+Ds.slice(0,k0-1)+" ist kleiner als "+dn+". Darum nimmst du gleich die ersten "+k0+" Ziffern: "+cur+".":"Beginne mit der ersten Ziffer: "+cur+".",curIds);
+  const Lq=Ld-k0+1;
+  for(let i=0;i<Lq;i++){
+    const e=k0-1+i,qi=Math.floor(cur/dn),p=qi*dn,r=cur-p,last=i===Lq-1,rs=String(r),ps=String(p);
+    if(!commaDone&&e>=intLen){const kc=t.rows[top].cells[qE];kc.cmExp=true;commaDone=true;st.comma(kc.id);
+      st.push("Achtung: Die Ziffer, mit der du jetzt rechnest, steht hinter dem Komma. Du überschreitest das Komma, also setzt du jetzt im Ergebnis das Komma hinter die "+qDig[lenInt-1]+": Tippe auf den kleinen Strich dahinter.",[cid(top,intLen-1),cid(top,intLen),kc.id],[kc.id])}
+    const qcell=inp(t,top,qcol(e),String(qi),i);
+    const rp=addRow(t,{name:"Malnehmen",label:"−"}).idx,rr=addRow(t,{name:"Abziehen"}).idx;
+    const s0=e-curLen+1,pm=rightMap(ps,e),rm=rightMap(rs,e);
+    for(let c=s0;c<=e;c++){const x=inp(t,rp,c,pm[c]!=null?pm[c]:"",i,pm[c]!=null?[pm[c]]:["","0"]);x.lb=true}
+    for(let c=s0;c<=e;c++){let alt=rm[c]!=null?[rm[c]]:["","0"];if(r===0&&c===e&&!last)alt=["0",""];inp(t,rr,c,rm[c]!=null?rm[c]:"",i,alt)}
+    let next=null;if(!last){inp(t,rr,e+1,Ds[e+1],i);next=r*10+(+Ds[e+1])}
+    let tx="Wie oft passt "+dn+" in "+cur+"? ";
+    if(qi===0)tx+="Gar nicht, denn "+cur+" ist kleiner als "+dn+". Schreibe 0 ins Ergebnis.";
+    else tx+=qi+" · "+dn+" = "+p+" passt"+(qi<9?", "+(qi+1)+" · "+dn+" = "+((qi+1)*dn)+" wäre zu groß":"")+". Schreibe "+qi+" ins Ergebnis.";
+    st.show([qcell.id]);st.push(tx,curIds.concat([qcell.id]),[qcell.id]);
+    const pids=[],rids=[];for(let c=s0;c<=e;c++){if(pm[c]!=null)pids.push(cid(rp,c));if(rm[c]!=null)rids.push(cid(rr,c))}
+    st.show(pids.concat(rids));
+    st.push("Rechne "+qi+" · "+dn+" = "+p+" und schreibe "+p+" darunter. Ziehe ab: "+cur+" − "+p+" = "+r+".",curIds.concat(pids,rids),pids.concat(rids));
+    if(!last){const bid=cid(rr,e+1);st.show([bid]);
+      st.push((e+1>=fillFrom?"Hole die angehängte 0 herunter.":"Hole die nächste Ziffer herunter: die "+Ds[e+1]+".")+(e+1===intLen?" Sie steht hinter dem Komma!":"")+" Jetzt rechnest du mit "+next+" weiter.",[cid(top,e+1),bid],[bid]);
+      curIds=rids.concat([bid]);cur=next;curLen=rs.length+1}
+  }
+  const qids=[];for(let i=0;i<qDig.length;i++)qids.push(cid(top,qc0+i));
+  st.push("Es bleibt kein Rest, die Aufgabe geht auf. Ergebnis: "+t.text+" = "+qStr+". Probe: "+qStr+" · "+d0+" = "+D0+".",qids);
+  t.result=qStr;return t;
+}
+
+/* ---------- Zufallsaufgaben ---------- */
+function decStr(intMax,decs){/* zufällige Dezimalzahl ohne Endnull */
+  const i=rnd(0,intMax);let f="";for(let j=0;j<decs;j++)f+=rnd(0,9);if(decs&&f.endsWith("0"))f=f.slice(0,-1)+rnd(1,9);return decs?i+","+f:String(i)}
+function genAdd(){for(;;){const n=Math.random()<.65?2:3,nums=[];
+  for(let i=0;i<n;i++)nums.push(decStr(pick([9,99,99,999]),rnd(1,3)));
+  if(new Set(nums.map(s=>parts(s).f.length)).size<2)continue;if(nums.some(s=>U(s)===0))continue;
+  const s=nums.reduce((a,b)=>a+U(b),0);if(s>=1e4*SC||s%SC===0)continue;return nums}}
+function genSub(){for(;;){const a=decStr(pick([9,99,999]),rnd(1,3)),b=decStr(pick([9,99,999]),rnd(1,3));
+  if(U(b)>=U(a)||U(b)===0||(U(a)-U(b))%SC===0)continue;if(parts(a).f.length===parts(b).f.length&&Math.random()<.6)continue;
+  /* mindestens ein Übertrag */
+  const f=frame("sub",[a,b],U(a)-U(b));let c=0,carries=0;for(let e=-f.decMax;e<=f.ps[0].i.length-1;e++){const m=dg(f.ps[0],e,f.decMax),bd=dg(f.ps[1],e,f.decMax)||0;c=m<bd+c?1:0;carries+=c}
+  if(carries>=1)return[a,b]}}
+function genMul(){for(;;){
+  const La=rnd(2,4),decA=rnd(1,Math.min(2,La-1));let ad=String(rnd(1,9));for(let i=1;i<La;i++)ad+=rnd(0,9);if(ad.endsWith("0"))continue;
+  const a=ad.slice(0,La-decA)+","+ad.slice(La-decA);
+  const b=pick(["0,"+rnd(2,9),rnd(1,9)+","+rnd(1,9),rnd(1,9)+","+rnd(1,9),"0,"+rnd(1,9)+rnd(1,9),"0,"+rnd(1,9)+rnd(1,9),String(rnd(11,99)),"0,0"+rnd(2,9),String(rnd(2,9))]);
+  const bs=parts(b).i.replace(/^0+/,"")+parts(b).f;const sig=bs.replace(/^0+/,"");if(sig.length>2||/0/.test(sig))continue;
+  if(parts(a).f.length+parts(b).f.length>5)continue;return[a,b]}}
+/* Teiler mit höchstens einer von 0 verschiedenen Ziffer, auch als Dezimalzahl: 3, 40, 0,6, 0,05 */
+function genDiv(){
+  const wantDec=Math.random()<.5;/* etwa die Hälfte mit Dezimalzahl als Teiler */
+  for(let n=0;n<20000;n++){
+    const a=rnd(2,9),k=wantDec?pick([-2,-1,-1]):pick([0,0,1]);
+    const d0=k>=0?String(a*P10(k)):"0,"+"0".repeat(-k-1)+a,sh=k<0?-k:0,dn=k>=0?a*P10(k):a;
+    const dq=rnd(1,4),qInt=pick([0,rnd(1,9),rnd(1,99),rnd(10,99)]);let qf="";for(let j=0;j<dq;j++)qf+=rnd(0,9);if(qf.endsWith("0"))continue;
+    const QU=U(qInt+","+qf);if(QU<U("0,1"))continue;
+    const DnU=QU*dn,D0U=DnU/P10(sh);
+    if(D0U!==Math.round(D0U))continue;
+    const dD=nd(D0U);if(dD>4)continue;if(dD===0&&Math.random()<.8)continue;
+    const Dn=F(DnU),Ds=parts(Dn).i+parts(Dn).f.padEnd(Math.max(parts(Dn).f.length,nd(QU)),"0");
+    if(Ds.length>7||Ds.length<2)continue;
+    return[F(D0U),d0];
+  }
+  return["7,5","2"];
+}
+function build(kind,nums){return kind==="add"?makeAdd(nums):kind==="sub"?makeSub(nums):kind==="mul"?makeMul(nums):makeDiv(nums)}
+/*LOGIC-END*/
+
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const KINDS=["bas","add","sub","mul","div"],LEN=5;
+let kind=store.get("rhd_kind","bas");if(!KINDS.includes(kind))kind="bas";
+let stats=store.get("rhd_stats",{solved:0,streak:0,stars:0});
+let help=store.get("rhd_help",false);
+let task=null,hadError=false,done=false,els={},solStep=0,lastKey="",phase="grid",finalEl=null,commas=new Set();
+const R={idx:0,lives:3,res:[],over:false,won:false};
+window._start=t=>{task=null;start(t)};window._build=build;window._rh={get task(){return task},R,get phase(){return phase},get done(){return done}};
+
+function saveAll(){store.set("rhd_kind",kind);store.set("rhd_stats",stats);store.set("rhd_help",help)}
+function renderStats(){
+  $("#stats").innerHTML=`<span class="stat">✔ <b>${stats.solved}</b> gelöst</span><span class="stat">🔥 <b>${stats.streak}</b> ohne Fehler in Folge</span><span class="stat">⭐ <b>${stats.stars||0}</b> Sterne</span>`;
+}
+function renderBar(){
+  const p=$("#prog");p.innerHTML="";
+  for(let i=0;i<LEN;i++){const s=document.createElement("i");s.className=R.res[i]||(i===R.idx&&!R.won&&!R.over?"now":"");p.appendChild(s)}
+  const g=document.createElement("span");g.className="goal";g.textContent="🏁";p.appendChild(g);
+  $("#progTxt").innerHTML=R.won?"<b>Runde geschafft!</b>":"Aufgabe <b>"+Math.min(R.idx+1,LEN)+"</b> von "+LEN;
+  const h=$("#hearts");h.innerHTML="";h.setAttribute("aria-label",R.lives+" von 3 Leben");
+  for(let i=0;i<3;i++){const s=document.createElement("span");s.className="heart"+(i>=R.lives?" lost":"");s.textContent="❤️";h.appendChild(s)}
+}
+function loseLife(){
+  R.lives=Math.max(0,R.lives-1);renderBar();
+  const hs=document.querySelectorAll(".heart");if(hs[R.lives])hs[R.lives].classList.add("break");
+  const g=$("#gamebar");g.classList.remove("shake");void g.offsetWidth;g.classList.add("shake");
+}
+function markError(){
+  if(!hadError){hadError=true;stats.streak=0;saveAll();renderStats()}
+}
+
+function setTabColor(){
+  document.documentElement.style.setProperty("--tab",`var(--${kind})`);
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.kind===kind?"true":"false"));
+  const w=kind==="bas";$("#wissen").classList.toggle("hidden",!w);$("#play").classList.toggle("hidden",w);
+  $("#opts").classList.toggle("hidden",kind==="mul");
+}
+
+/* ---------- Runden ---------- */
+function newRound(){R.idx=0;R.lives=3;R.res=[];R.over=false;R.won=false;$("#winBox").innerHTML="";$("#taskArea").classList.remove("hidden");newTask()}
+function newTask(){
+  let t;
+  for(let i=0;i<20;i++){
+    const nums=kind==="add"?genAdd():kind==="sub"?genSub():kind==="mul"?genMul():genDiv();
+    const key=kind+nums.join();if(key!==lastKey){lastKey=key;t=build(kind,nums);break}
+  }
+  start(t);
+}
+function start(t){
+  task=t;hadError=false;done=false;phase=t.shift?"shift":"grid";closeSolution();
+  $("#nextBtn").classList.add("hidden");$("#checkBtn").classList.remove("hidden");
+  renderTask();renderBar();
+}
+function nextTask(){
+  R.idx++;
+  if(R.idx>=LEN){win();return}
+  newTask();$("#gamebar").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function win(){
+  R.won=true;stats.stars=(stats.stars||0)+R.lives;saveAll();renderStats();renderBar();closeSolution();
+  $("#taskArea").classList.add("hidden");
+  const good=R.res.filter(x=>x==="good").length;
+  $("#winBox").innerHTML='<div class="win"><h2>Runde geschafft!</h2><div class="stars" aria-label="'+R.lives+' von 3 Sternen">'+[0,1,2].map(i=>'<span class="'+(i<R.lives?"":"off")+'">⭐</span>').join("")+'</div><p><strong>'+good+' von '+LEN+'</strong> Aufgaben ohne Fehler gerechnet.</p><p>'+(R.lives===3?"Kein Leben verloren, perfekt!":R.lives===2?"Nur ein Leben verloren, sehr gut!":"Geschafft! Schaffst du die nächste Runde mit mehr Leben?")+'</p></div>';
+  setNote("good","<p><strong>Super gemacht!</strong> Weiter geht es mit einer neuen Runde.</p>");
+  showNext("Neue Runde ▶");fireworks();
+}
+function gameOver(){
+  R.over=true;done=true;applyState();R.res[R.idx]="bad";renderBar();
+  setNote("bad","<p><strong>Oh nein, alle Leben sind weg!</strong> Schau dir die Musterlösung an und starte dann eine neue Runde. Du schaffst das!</p>");
+  showNext("Neue Runde ▶");
+}
+function showNext(tx){$("#checkBtn").classList.add("hidden");const b=$("#nextBtn");b.textContent=tx;b.classList.remove("hidden");b.focus({preventScroll:true})}
+
+/* ---------- Darstellung ---------- */
+function placeLabels(t){const out=[];for(let c=0;c<t.W;c++){const p=t.place(c);out.push(p==null?"":PSH[p]||"")}return out}
+function renderGrid(target,t,mode,step){
+  target.innerHTML="";target.style.setProperty("--w",t.W);
+  const map={};
+  if(help&&t.kind!=="mul"){target.appendChild(div("ph",""));placeLabels(t).forEach(s=>target.appendChild(div("ph",s)))}
+  t.rows.forEach(r=>{
+    target.appendChild(div("lab"+(r.small?" small":""),r.label));
+    r.cells.forEach(x=>{
+      let el;
+      const cls="cell"+(r.small?" small":"")+(x.lb?" lb":"")+(x.cm?" cm":"");
+      if(x.type==="in"&&mode==="play"){
+        el=document.createElement("input");el.className=cls;el.type="text";el.inputMode=x.cmOk?"decimal":"numeric";el.autocomplete="off";el.maxLength=3;
+        el.id="c"+x.id;el.dataset.id=x.id;el.setAttribute("aria-label",(r.name||"Feld")+", Spalte "+(x.c+1)+(x.opt?", Null zum Auffüllen, freiwillig":""));
+        const w=document.createElement("div");w.className="iw"+(r.small?" small":"")+(commas.has(x.id)?" cmu":"");w.appendChild(el);
+        /* Kommastrich hinter dem Kästchen, wie beim Komma-Setzen im Dezimalheft */
+        const nx=r.cells[x.c+1];
+        if(x.cmOk&&nx&&nx.type==="in"&&nx.cmOk){const sl=document.createElement("button");sl.type="button";sl.className="cslot";sl.tabIndex=-1;
+          sl.setAttribute("aria-label","Komma hinter Spalte "+(x.c+1)+" setzen");
+          /* Fokus bleibt im aktuellen Kästchen, damit man danach direkt weitertippen kann */
+          sl.addEventListener("pointerdown",e=>e.preventDefault());sl.addEventListener("mousedown",e=>e.preventDefault());
+          sl.addEventListener("click",e=>{e.preventDefault();if(done)return;task._touched=true;const on=!commas.has(x.id);
+            r.cells.forEach(y=>{if(y.id!==x.id&&commas.has(y.id))setComma(y.id,false)});setComma(x.id,on)});
+          w.appendChild(sl)}
+        map[x.id]=el;target.appendChild(w);return;
+      }else{
+        el=div(cls,x.type==="given"?x.ch:"");
+        if(mode==="sol"&&x.type==="in"){const v=step.vals[x.id];if(v){el.textContent=v;el.classList.add("sol");if(step.fresh.includes(x.id))el.classList.add("new")}if(step.vals[x.id+"#cm"])el.classList.add("cm","cmsol")}
+        if(mode==="sol"&&step.hl.includes(x.id))el.classList.add("hl");
+      }
+      map[x.id]=el;target.appendChild(el);
+    });
+  });
+  return map;
+}
+function div(c,t){const e=document.createElement("div");e.className=c;e.textContent=t;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderTask(){
+  const t=task;commas=new Set();
+  /* wo darf ein Komma getippt werden: Ergebniszeile (Plus/Minus) und Ergebnis hinter dem = (Geteilt) */
+  Object.values(t.cells).forEach(x=>{if(x.type!=="in")return;
+    if((t.kind==="add"||t.kind==="sub"||t.kind==="mul")&&x.r===t.rows.length-1)x.cmOk=true;
+    if(t.kind==="div"&&x.r===0&&!x.opt){x.cmOk=true;x.cmPrev=true}});$("#mainActions").classList.remove("hidden");
+  $("#taskText").textContent=t.text;
+  $("#stamp").classList.add("hidden");
+  /* Komma verschieben */
+  const sr=$("#shiftRow");
+  if(t.shift){
+    sr.innerHTML='<span class="ft shtitle">Erst Kommas verschieben:</span><span class="task2">'+esc(t.text)+' =</span><input class="fin" id="sh1" inputmode="decimal" autocomplete="off" aria-label="neuer Dividend"><span class="task2">:</span><input class="fin short" id="sh2" inputmode="numeric" autocomplete="off" aria-label="neuer Divisor">';
+    sr.classList.remove("hidden");
+    ["#sh1","#sh2"].forEach(q=>{const i=$(q);i.addEventListener("input",()=>{i.value=i.value.replace(".",",").replace(/[^\d,]/g,"");i.classList.remove("ok","bad")});i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}})});
+  }else{sr.classList.add("hidden");sr.innerHTML=""}
+  $("#mainWrap").classList.toggle("hidden",phase==="shift");
+  els=renderGrid($("#grid"),t,"play");
+  Object.values(els).forEach(el=>{if(el.tagName==="INPUT"){el.addEventListener("input",onInput);el.addEventListener("keydown",onKey);el.addEventListener("focus",()=>el.select())}});
+  /* Ergebnis mit Komma (Mal) */
+  const fr=$("#finalRow");finalEl=null;
+  if(t.final){
+    fr.innerHTML='<span class="ft">Ergebnis mit Komma:</span><span class="task2">'+esc(t.text)+' =</span><input class="fin" id="finIn" inputmode="decimal" autocomplete="off" aria-label="Ergebnis mit Komma">';
+    fr.classList.remove("hidden");finalEl=$("#finIn");
+    finalEl.addEventListener("input",()=>{finalEl.value=finalEl.value.replace(".",",").replace(/[^\d,]/g,"");finalEl.classList.remove("ok","bad")});
+    finalEl.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();check()}if(e.key==="Backspace"&&!finalEl.value){e.preventDefault();const l=task.seq[task.seq.length-1];if(l)els[l].focus()}});
+  }else{fr.classList.add("hidden");fr.innerHTML=""}
+  applyState();
+  setNote("","");$("#hintBox").classList.add("hidden");$("#helpBtn").setAttribute("aria-expanded","false");
+  focusFirst();
+}
+function applyState(){
+  Object.values(task.cells).forEach(x=>{if(x.type!=="in")return;const el=els[x.id];el.disabled=done;
+    if(done&&!R.over){el.classList.remove("bad");if(el.value)el.classList.add("ok")}});
+  if(finalEl)finalEl.disabled=done;
+  ["#sh1","#sh2"].forEach(q=>{const i=$(q);if(i)i.disabled=done||phase!=="shift"});
+}
+function focusFirst(){
+  if(!window.matchMedia("(pointer:fine)").matches&&!task._touched)return;
+  if(phase==="shift"){const i=$("#sh1");if(i&&!i.value){i.focus({preventScroll:true});return}const j=$("#sh2");if(j)j.focus({preventScroll:true});return}
+  for(const id of task.seq){const el=els[id];if(el&&!el.value){el.focus({preventScroll:true});return}}
+  if(finalEl&&!finalEl.value)finalEl.focus({preventScroll:true});
+}
+function moveOrder(el,dir){
+  const s=task.seq,i=s.indexOf(el.dataset.id);let n;
+  if(i>=0)n=s[i+dir];else if(dir>0)n=s.find(id=>!els[id].value);
+  if(n==null){if(dir>0&&finalEl){finalEl.focus();return finalEl}return null}
+  const ne=els[n];ne.focus();return ne;
+}
+function setComma(id,on){const el=els[id];if(!el)return;if(on)commas.add(id);else commas.delete(id);el.parentNode.classList.toggle("cmu",on);el.classList.remove("bad","ok")}
+function onInput(e){
+  const el=e.target,x=task.cells[el.dataset.id];task._touched=true;
+  const raw=el.value,hasC=/[,.]/.test(raw),d=raw.replace(/\D/g,"").slice(-1),before=el._last||"";
+  if(hasC&&x.cmOk){
+    let id=x.id;
+    /* bei Geteilt: Komma in ein leeres Kästchen gehört hinter die Ziffer davor */
+    if(!d&&x.cmPrev){const p=task.rows[x.r].cells[x.c-1];if(p&&p.type==="in"&&p.cmOk)id=p.id}
+    setComma(id,!commas.has(id));
+  }
+  el.value=d;el._last=d;el.classList.remove("bad","ok");
+  if(d&&(d!==before||!hasC))moveOrder(el,1);
+}
+function onKey(e){
+  const el=e.target;
+  if(e.key==="Enter"){e.preventDefault();check();return}
+  if(e.key==="Backspace"&&!el.value){e.preventDefault();if(commas.has(el.dataset.id)){setComma(el.dataset.id,false);return}const p=moveOrder(el,-1);if(p&&p!==finalEl){p.value="";p._last="";p.classList.remove("bad","ok")}return}
+  const dirs={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+  if(dirs[e.key]){e.preventDefault();const [dr,dc]=dirs[e.key];const x=task.cells[el.dataset.id];
+    let r=x.r+dr,c=x.c+dc;
+    while(r>=0&&r<task.rows.length&&c>=0&&c<task.W){const y=task.rows[r].cells[c],ye=els[y.id];
+      if(y.type==="in"&&ye&&!ye.disabled){ye.focus();return}r+=dr;c+=dc}
+  }
+}
+
+/* ---------- Prüfen ---------- */
+function checkShift(){
+  const a=$("#sh1"),b=$("#sh2"),s=task.shift,va=a.value.trim(),vb=b.value.trim();
+  if(!va||!vb){setNote("bad","<p><strong>Noch leer.</strong> Schreibe beide Zahlen mit verschobenem Komma hin.</p>");return}
+  const okA=/^\d+(,\d+)?$/.test(va)&&U(va)===U(s.Dn),okB=/^\d+$/.test(vb)&&+vb===+s.dn;
+  a.classList.toggle("ok",okA);a.classList.toggle("bad",!okA);b.classList.toggle("ok",okB);b.classList.toggle("bad",!okB);
+  if(okA&&okB){
+    phase="grid";$("#mainWrap").classList.remove("hidden");applyState();$("#hintBox").classList.add("hidden");
+    setNote("good","<p><strong>Richtig verschoben!</strong> Jetzt rechnest du "+esc(s.Dn)+" : "+esc(s.dn)+". "+esc(task.hint)+"</p>");
+    task._touched=true;focusFirst();return;
+  }
+  markError();loseLife();
+  let msg;
+  if(!okB&&/,/.test(vb))msg="Der Divisor muss eine natürliche Zahl werden, also ohne Komma. Verschiebe sein Komma ganz nach rechts.";
+  else if(!okB)msg="Beim Divisor "+esc(s.d0)+" musst du das Komma um "+s.k+" "+(s.k===1?"Stelle":"Stellen")+" nach rechts verschieben.";
+  else msg="Verschiebe beim Dividenden das Komma um genauso viele Stellen wie beim Divisor: um "+s.k+" "+(s.k===1?"Stelle":"Stellen")+" nach rechts.";
+  if(R.lives===0){gameOver();return}
+  setNote("bad","<p><strong>Noch nicht.</strong> "+msg+"</p>");
+}
+function checkFinal(){
+  const v=finalEl.value.trim(),f=task.final;if(!v)return{state:"miss"};
+  if(/^\d+(,\d+)?$/.test(v)&&U(v)===f.u)return{state:"ok"};
+  const dig=v.replace(",","").replace(/^0+/,"").replace(/0+$/,""),want=f.digits.replace(/0+$/,"");
+  if(dig===want){const dec=(v.split(",")[1]||"").length;
+    return{state:"bad",msg:"Die Ziffern stimmen, aber das Komma sitzt falsch. Zähle die Stellen nach dem Komma: "+f.decA+" + "+f.decB+" = "+f.decT+". "+(v.startsWith(",")?"Vor dem Komma muss eine Zahl stehen, zum Beispiel 0.":dec<f.decT&&f.digits.length<=f.decT?"Fehlen dir Ziffern? Dann schreibst du vorne Nullen dazu.":"")}}
+  return{state:"bad",msg:"Übertrage das Ergebnis aus der Rechnung und setze dann das Komma."};
+}
+function check(){
+  if(!task||done)return;
+  if(phase==="shift"){checkShift();return}
+  let ok=0,bad=0,miss=0;
+  Object.values(task.cells).forEach(x=>{if(x.type!=="in")return;const el=els[x.id],v=el.value;el.classList.remove("bad","ok");
+    if(v===""){if(!x.alt.includes(""))miss++;return}
+    if(x.alt.includes(v)){el.classList.add("ok");ok++}else{el.classList.add("bad");bad++}});
+  let cmBad=false,cmMiss=false;
+  Object.values(task.cells).forEach(x=>{if(x.type!=="in")return;const el=els[x.id],has=commas.has(x.id);
+    if(has&&!x.cmExp){el.classList.remove("ok");el.classList.add("bad");bad++;cmBad=true}
+    else if(x.cmExp&&!has&&!x.cmOpt){cmMiss=true}
+    else if(x.cmExp&&has){if(!el.value&&!el.classList.contains("bad")){el.classList.add("ok");ok++}}});
+  let fin=null;
+  if(task.final){fin=checkFinal();finalEl.classList.remove("ok","bad");if(fin.state==="ok"){finalEl.classList.add("ok");ok++}else if(fin.state==="bad"){finalEl.classList.add("bad");bad++}else miss++}
+  if(!ok&&!bad){setNote("bad","<p><strong>Noch leer.</strong> Trage zuerst deine Ziffern in die Kästchen ein.</p>");focusFirst();return}
+  if(bad){
+    markError();loseLife();
+    if(R.lives===0){gameOver();return}
+    setNote("bad",`<p><strong>${ok} richtig, ${bad} falsch.</strong> Grün stimmt, rot noch nicht. Verbessere die roten Kästchen${miss?" und rechne dann weiter":""}.</p>`+
+      (fin&&fin.state==="bad"?`<p>${fin.msg}</p>`:"")+(cmBad?"<p>Das Komma im Ergebnis sitzt an der falschen Stelle. Tippe noch einmal auf das Komma, dann verschwindet es, und setze es an die richtige Stelle.</p>":""));
+    return;
+  }
+  if(miss){setNote("good",`<p><strong>Bisher alles richtig!</strong> ${ok} ${ok===1?"Kästchen stimmt":"Kästchen stimmen"}. Rechne einfach weiter.</p>`);focusFirst();return}
+  if(cmMiss){setNote("good",`<p><strong>Alle Ziffern stimmen!</strong> Es fehlt nur noch das Komma im Ergebnis. ${task.kind==="div"?"Tippe auf den kleinen Strich hinter der Ziffer, bei der du das Komma überschritten hast.":task.kind==="mul"?"Zähle die Stellen nach dem Komma in beiden Faktoren zusammen und tippe auf den passenden Strich.":"Tippe auf den kleinen Strich unter den anderen Kommas."}</p>`);return}
+  done=true;applyState();stats.solved++;
+  if(!hadError)stats.streak++;
+  R.res[R.idx]=hadError?"meh":"good";
+  saveAll();renderStats();renderBar();
+  const s=$("#stamp");s.textContent=["Super!","Toll!","Klasse!","Prima!","Spitze!"][Math.floor(Math.random()*5)];s.classList.remove("hidden");
+  setNote("good",`<p><strong>Alles richtig!</strong> ${esc(task.text)} = ${esc(task.result)}.${hadError?"":" Ohne Fehler, deine Serie wächst! 🔥"}</p>`);
+  showNext(R.idx+1>=LEN?"Runde abschließen ▶":"Weiter ▶");
+}
+function setNote(cls,html){const n=$("#note");n.className="note"+(cls?" "+cls:"");n.innerHTML=html}
+
+/* ---------- Musterlösung ---------- */
+function openSolution(){
+  if(!task||R.won)return;markError();
+  if(!done&&!R.over)setNote("","<p>Schau dir die Musterlösung in Ruhe an. Danach rechnest du die Aufgabe selbst zu Ende. Sie zählt dann nicht als „ohne Fehler“.</p>");
+  solStep=0;$("#solution").classList.remove("hidden");showSolStep();$("#solution").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showSolStep(){
+  const s=task.steps[solStep];renderGrid($("#solGrid"),task,"sol",s);$("#solText").textContent=s.text;
+  const sf=$("#solFinal");if(task.final&&s.final){sf.innerHTML='<span class="ft">Ergebnis mit Komma:</span><span class="task2">'+esc(task.text)+" = "+esc(s.final)+"</span>";sf.classList.remove("hidden")}else sf.classList.add("hidden");
+  $("#solCount").textContent=`Schritt ${solStep+1} von ${task.steps.length}`;$("#solPrev").disabled=solStep===0;$("#solNext").disabled=solStep===task.steps.length-1;
+}
+function closeSolution(){$("#solution").classList.add("hidden")}
+
+/* ---------- Eigene Aufgabe ---------- */
+const OWN={add:[["","1. Zahl"],["+","2. Zahl"],["+","3. Zahl (freiwillig)"]],sub:[["","Minuend"],["−","Subtrahend"]],mul:[["","1. Faktor, z. B. 4,25"],["·","2. Faktor, z. B. 0,7"]],div:[["","Dividend, z. B. 7,5"],[":","Divisor, z. B. 2 oder 0,3"]]};
+function openOwn(){
+  $("#ownFields").innerHTML=OWN[kind].map((f,i)=>`<label class="f"><span>${f[0]}</span><input id="own${i}" inputmode="decimal" autocomplete="off" placeholder="${f[1]}" aria-label="${f[1]}"></label>`).join("");
+  $("#ownErr").textContent="";$("#overlay").classList.remove("hidden");$("#own0").focus();
+}
+function norm(s){s=s.trim().replace(".",",");if(!s)return null;if(!/^\d+(,\d+)?$/.test(s))return"ERR";const u=U(s);return F(u)}
+function okOwn(){
+  const v=OWN[kind].map((_,i)=>norm($("#own"+i).value));let err="";
+  const [a,b,c]=v;const decs=s=>parts(s).f.length;
+  if(v.includes("ERR"))err="Bitte nur Zahlen mit höchstens einem Komma eingeben.";
+  else if(a==null||b==null)err="Bitte fülle die ersten beiden Felder aus.";
+  else if([a,b,c].some(x=>x&&decs(x)>3))err="Bitte höchstens drei Stellen nach dem Komma.";
+  else if(kind==="add"){const nums=[a,b].concat(c?[c]:[]);if(nums.some(x=>U(x)===0))err="Die Zahlen müssen größer als 0 sein.";else if(nums.reduce((x,y)=>x+U(y),0)>=1e4*1e6)err="Das Ergebnis muss kleiner als 10 000 sein.";else if(nums.every(x=>!decs(x)))err="Mindestens eine Zahl sollte ein Komma haben.";else return ownGo(nums)}
+  else if(kind==="sub"){if(U(a)>=1e4*1e6)err="Die erste Zahl muss kleiner als 10 000 sein.";else if(U(b)===0||U(b)>=U(a))err="Die zweite Zahl muss kleiner als die erste sein.";else if(!decs(a)&&!decs(b))err="Mindestens eine Zahl sollte ein Komma haben.";else return ownGo([a,b])}
+  else if(kind==="mul"){const ad=parts(a).i+parts(a).f,bs=(parts(b).i+parts(b).f).replace(/^0+/,"");
+    if(U(a)<1e6)err="Der 1. Faktor muss mindestens 1 sein, zum Beispiel 4,25.";else if(ad.length>5)err="Der 1. Faktor darf höchstens 5 Ziffern haben.";
+    else if(!bs||bs.length>2||/0/.test(bs))err="Der 2. Faktor darf ohne Komma und Nullen vorne höchstens zwei Ziffern ohne 0 haben, zum Beispiel 0,7 oder 2,6 oder 0,13.";
+    else if(!decs(a)&&!decs(b))err="Mindestens ein Faktor sollte ein Komma haben.";else return ownGo([a,b])}
+  else{const k=decs(b),dn=Math.round(U(b)*Math.pow(10,k)/1e6),DnU=U(a)*Math.pow(10,k);
+    if(dn<2||dn>99)err="Der Divisor ohne Komma muss zwischen 2 und 99 liegen.";
+    else if(DnU%dn)err="Diese Aufgabe geht nicht auf. Bitte wähle eine andere.";
+    else{const QU=DnU/dn;if(QU<1e5)err="Das Ergebnis sollte mindestens 0,1 sein.";else if(nd(QU)>4)err="Das Ergebnis hätte mehr als vier Stellen nach dem Komma. Bitte wähle eine andere Aufgabe.";else if(!nd(QU))err="Das Ergebnis ist eine natürliche Zahl. Wähle eine Aufgabe mit Komma im Ergebnis.";else return ownGo([a,b])}}
+  $("#ownErr").textContent=err;
+}
+function ownGo(nums){$("#overlay").classList.add("hidden");const t=build(kind,nums);if(R.won||R.over)newRoundKeep();start(t)}
+function newRoundKeep(){R.idx=0;R.lives=3;R.res=[];R.over=false;R.won=false;$("#winBox").innerHTML="";$("#taskArea").classList.remove("hidden")}
+
+/* ---------- Feuerwerk ---------- */
+function fireworks(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#fx"),x=c.getContext("2d"),dpr=window.devicePixelRatio||1,W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr;
+  const cols=["#ff5a5f","#ffd23f","#3ec300","#3fa7ff","#c45cff","#ff8c42","#ffffff"],P=[];let t0=performance.now(),n=0;
+  const burst=()=>{const cx=W*(.15+Math.random()*.7),cy=H*(.15+Math.random()*.35),col=cols[Math.floor(Math.random()*cols.length)];
+    for(let i=0;i<60;i++){const a=Math.PI*2*i/60,s=(2+Math.random()*4)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:Math.random()<.2?"#fff":col})}};
+  const loop=now=>{const t=now-t0;if(n<7&&t>n*330){burst();n++}
+    x.clearRect(0,0,W,H);
+    for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.06*dpr;p.vx*=.985;p.vy*=.985;p.l-=.012;if(p.l>0){x.globalAlpha=p.l;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.6*dpr,0,7);x.fill()}}
+    x.globalAlpha=1;if(t<3600)requestAnimationFrame(loop);else x.clearRect(0,0,W,H)};
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Basiswissen: kleine Kästchenbeispiele ---------- */
+document.querySelectorAll(".mini").forEach(m=>{
+  const rows=JSON.parse(m.dataset.mini);
+  const cellsOf=s=>{const out=[];for(const ch of s){if(ch==="'"){if(out.length)out[out.length-1].cm=true;continue}out.push({ch:ch==="·"?"":ch==="_"?"0":ch,f:ch==="_"})}return out};
+  const parsed=rows.map(r=>cellsOf(r[1])),W=Math.max(...parsed.map(p=>p.length));
+  m.style.gridTemplateColumns="22px repeat("+W+",28px)";
+  rows.forEach((r,i)=>{
+    const lab=document.createElement("span");lab.className="l";lab.textContent=r[0];if(r[2]===1){lab.style.height="20px";lab.style.fontSize="16px"}m.appendChild(lab);
+    for(let c=0;c<W;c++){const x=parsed[i][c]||{ch:""},s=document.createElement("span");
+      s.textContent=x.ch;if(x.f)s.classList.add("f");if(x.cm)s.classList.add("cm");
+      if(r[2]===1){s.style.height="20px";s.style.fontSize="16px";s.classList.add("k","lb")}
+      if(r[2]===2&&x.ch)s.classList.add("lb");
+      if(i===rows.length-1&&r[0]==="")s.classList.add("k");
+      m.appendChild(s)}
+  });
+});
+
+/* ---------- Ereignisse ---------- */
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;saveAll();setTabColor();if(kind!=="bas")newRound()}));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.go;saveAll();setTabColor();newRound();window.scrollTo({top:0,behavior:"smooth"})}));
+$("#checkBtn").addEventListener("click",check);
+$("#nextBtn").addEventListener("click",()=>{if(R.won||R.over)newRound();else nextTask()});
+$("#solBtn").addEventListener("click",openSolution);
+$("#resetBtn").addEventListener("click",()=>{if(task&&!done)start(task)});
+$("#helpBtn").addEventListener("click",()=>{const h=$("#hintBox"),open=h.classList.contains("hidden");
+  if(open)h.innerHTML="<p>"+esc(phase==="shift"?"Der Divisor ist eine Dezimalzahl. Verschiebe zuerst bei beiden Zahlen das Komma gleich weit nach rechts, bis der Divisor eine natürliche Zahl ist. Dann rechnest du mit den neuen Zahlen.":task.hint)+"</p>";
+  h.classList.toggle("hidden",!open);$("#helpBtn").setAttribute("aria-expanded",open?"true":"false")});
+$("#roundBtn").addEventListener("click",newRound);
+$("#ownCancel").addEventListener("click",()=>$("#overlay").classList.add("hidden"));
+$("#ownOk").addEventListener("click",okOwn);
+$("#overlay").addEventListener("keydown",e=>{if(e.key==="Enter")okOwn();if(e.key==="Escape")$("#overlay").classList.add("hidden")});
+$("#solPrev").addEventListener("click",()=>{if(solStep>0){solStep--;showSolStep()}});
+$("#solNext").addEventListener("click",()=>{if(solStep<task.steps.length-1){solStep++;showSolStep()}});
+$("#solClose").addEventListener("click",()=>{closeSolution();$(".sheet").scrollIntoView({behavior:"smooth"})});
+$("#helpChk").checked=help;
+$("#helpChk").addEventListener("change",e=>{help=e.target.checked;saveAll();if(!task)return;
+  const vals={};Object.keys(els).forEach(k=>{if(els[k].tagName==="INPUT")vals[k]={v:els[k].value,c:els[k].className}});
+  els=renderGrid($("#grid"),task,"play");
+  Object.values(els).forEach(el=>{if(el.tagName==="INPUT"){const s=vals[el.dataset.id];if(s){el.value=s.v;el.className=s.c}
+    el.addEventListener("input",onInput);el.addEventListener("keydown",onKey);el.addEventListener("focus",()=>el.select())}});
+  applyState();if(!$("#solution").classList.contains("hidden"))showSolStep()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#nextBtn").classList.contains("hidden")&&(e.target===document.body||e.target.id==="nextBtn")){e.preventDefault();$("#nextBtn").click()}});
+
+/* ---------- QR-Code ---------- */
+const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/02%20Rechenheft%20-%20Schriftlich%20rechnen%20mit%20Dezimalzahlen.html";
+function openQr(){
+  const box=$("#qrBox");
+  try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Rechenheft")}
+  catch(e){box.innerHTML="<p>Der QR-Code konnte nicht geladen werden. Bitte die Seite neu laden.</p>"}
+  $("#qrUrl").textContent=PAGE_URL;$("#qrOverlay").classList.remove("hidden");$("#qrClose").focus();
+}
+const closeQr=()=>{$("#qrOverlay").classList.add("hidden");$("#qrBtn").focus()};
+$("#qrBtn").addEventListener("click",openQr);$("#qrClose").addEventListener("click",closeQr);
+$("#qrOverlay").addEventListener("click",e=>{if(e.target.id==="qrOverlay")closeQr()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrOverlay").classList.contains("hidden"))closeQr()});
+
+setTabColor();renderStats();if(kind!=="bas")newRound();
+})();
+
+</script>
+</body>
+</html>

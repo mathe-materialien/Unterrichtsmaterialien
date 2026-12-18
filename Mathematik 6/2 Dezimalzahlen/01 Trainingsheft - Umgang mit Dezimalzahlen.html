@@ -975,7 +975,7 @@ function fireworks(){
 }
 
 /* ---------- QR-Code ---------- */
-const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/01%20Dezimalheft%20-%20Umgang%20mit%20Dezimalzahlen.html";
+const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/01%20Trainingsheft%20-%20Umgang%20mit%20Dezimalzahlen.html";
 function openQr(){
   const box=$("#qrBox");
   try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});

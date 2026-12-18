@@ -978,7 +978,7 @@ $("#helpChk").addEventListener("change",e=>{help=e.target.checked;saveAll();if(!
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#nextBtn").classList.contains("hidden")&&(e.target===document.body||e.target.id==="nextBtn")){e.preventDefault();$("#nextBtn").click()}});
 
 /* ---------- QR-Code ---------- */
-const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/02%20Rechenheft%20-%20Schriftlich%20rechnen%20mit%20Dezimalzahlen.html";
+const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.pathname:"https://mathe-materialien.github.io/Unterrichtsmaterialien/Mathematik%206/2%20Dezimalzahlen/02%20Trainingsheft%20-%20Schriftlich%20rechnen%20mit%20Dezimalzahlen.html";
 function openQr(){
   const box=$("#qrBox");
   try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});

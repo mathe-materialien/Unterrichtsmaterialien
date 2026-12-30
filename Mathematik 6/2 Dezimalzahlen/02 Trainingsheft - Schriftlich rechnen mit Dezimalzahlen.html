@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Rechenheft – Schriftlich rechnen mit Dezimalzahlen</title>
-<meta name="claude:search" content="Rechenheft im Look eines karierten Schulhefts zum schriftlichen Rechnen mit Dezimalzahlen: Plus und Minus mit Komma unter Komma, Mal mit Kommastellen zählen, Geteilt mit Komma setzen und Komma verschieben. Kinder tragen Ziffern in Kästchen ein, prüfen sie und sehen eine Musterlösung Schritt für Schritt. Mit Basiswissen, Fortschrittsbalken, drei Leben pro Runde, Feuerwerk und Serie ohne Fehler.">
+<title>Trainingsheft – Schriftlich rechnen mit Dezimalzahlen</title>
+<meta name="claude:search" content="Trainingsheft im Look eines karierten Schulhefts zum schriftlichen Rechnen mit Dezimalzahlen: Plus und Minus mit Komma unter Komma, Mal mit Kommastellen zählen, Geteilt mit Komma setzen und Komma verschieben. Kinder tragen Ziffern in Kästchen ein, prüfen sie und sehen eine Musterlösung Schritt für Schritt. Mit Basiswissen, Fortschrittsbalken, drei Leben pro Runde, Feuerwerk und Serie ohne Fehler.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -240,7 +240,7 @@ body{overflow-x:clip}
     <button class="qrbtn" id="qrBtn" title="QR-Code zu dieser Seite zeigen" aria-label="QR-Code zu dieser Seite zeigen">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>
     </button>
-    <div class="label"><h1>Rechenheft</h1><p>Schriftlich rechnen mit Dezimalzahlen</p></div>
+    <div class="label"><h1>Trainingsheft</h1><p>Schriftlich rechnen mit Dezimalzahlen</p></div>
     </div>
     <div class="side">
       <div class="stats" id="stats"></div>
@@ -344,7 +344,7 @@ body{overflow-x:clip}
 
 <div class="overlay hidden" id="qrOverlay">
   <div class="modal qrmodal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
-    <h2 id="qrTitle">Rechenheft öffnen</h2>
+    <h2 id="qrTitle">Trainingsheft öffnen</h2>
     <div class="qrbox" id="qrBox"></div>
     <p class="qrurl" id="qrUrl"></p>
     <div class="actions" style="justify-content:center"><button class="btn main" id="qrClose">Schließen</button></div>
@@ -982,7 +982,7 @@ const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.path
 function openQr(){
   const box=$("#qrBox");
   try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
-    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Rechenheft")}
+    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Trainingsheft")}
   catch(e){box.innerHTML="<p>Der QR-Code konnte nicht geladen werden. Bitte die Seite neu laden.</p>"}
   $("#qrUrl").textContent=PAGE_URL;$("#qrOverlay").classList.remove("hidden");$("#qrClose").focus();
 }

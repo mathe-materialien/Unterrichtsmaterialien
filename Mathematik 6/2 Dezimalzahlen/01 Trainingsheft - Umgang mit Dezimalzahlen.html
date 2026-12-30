@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dezimalheft – Umgang mit Dezimalzahlen</title>
+<title>Trainingsheft – Umgang mit Dezimalzahlen</title>
 <meta name="claude:search" content="Interaktiver Trainer für Dezimalzahlen in Klasse 5 und 6 im Look eines karierten Schulhefts mit Registerreitern. Ein Reiter fasst das Basiswissen in Merkkästen zusammen; geübt werden Stellenwerte, Zahlenstrahl, Ordnen mit einer Zahlenraupe und Runden. Runden mit Fortschrittsbalken, drei Leben und Feuerwerk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,7 +100,7 @@ main{max-width:820px;margin:0 auto;padding:18px 14px 48px}
       <button class="qrbtn" id="qrBtn" type="button" title="QR-Code zu dieser Seite zeigen" aria-label="QR-Code zu dieser Seite zeigen">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm2 2h2v2h-2zm-6 2h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z"/></svg>
       </button>
-      <div class="label"><h1>Dezimalheft</h1><p>Umgang mit Dezimalzahlen</p></div>
+      <div class="label"><h1>Trainingsheft</h1><p>Umgang mit Dezimalzahlen</p></div>
     </div>
     <div class="stats" id="stats"></div>
   </header>
@@ -357,7 +357,7 @@ main{max-width:820px;margin:0 auto;padding:18px 14px 48px}
 
 <div class="overlay hidden" id="qrOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
-    <h2 id="qrTitle">Dezimalheft öffnen</h2>
+    <h2 id="qrTitle">Trainingsheft öffnen</h2>
     <div class="qrbox" id="qrBox"></div>
     <p class="qrurl" id="qrUrl"></p>
     <button class="btn main" id="qrClose">Schließen</button>
@@ -979,7 +979,7 @@ const PAGE_URL=/^https?:$/.test(location.protocol)?location.origin+location.path
 function openQr(){
   const box=$("#qrBox");
   try{const q=qrcode(0,"M");q.addData(PAGE_URL);q.make();box.innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
-    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Dezimalheft")}
+    const svg=box.querySelector("svg");svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-Code zum Trainingsheft")}
   catch(e){box.innerHTML="<p>Der QR-Code konnte nicht geladen werden. Bitte die Seite neu laden.</p>"}
   $("#qrUrl").textContent=PAGE_URL;$("#qrOverlay").classList.remove("hidden");$("#qrClose").focus();
 }
